@@ -94,6 +94,10 @@ describe("HTML sanitizer & Google Docs ZIP parser", () => {
     assert.ok(inlined.includes("font-weight:700"));
     assert.ok(inlined.includes("color:#1a73e8"));
     assert.ok(inlined.includes("font-size:14pt"));
+
+    const themeStripped = inlineGoogleDocsStyles(html, css, { stripColors: true });
+    assert.ok(themeStripped.includes("font-weight:700"));
+    assert.ok(!themeStripped.includes("color:#1a73e8"));
   });
 
   it("converts document HTML to readable Markdown", () => {

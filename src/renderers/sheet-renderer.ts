@@ -196,7 +196,7 @@ export class SheetRenderer {
       });
       const widthPx = sheet.colWidths[c];
       if (widthPx > 0) {
-        th.setCssProps({ "min-width": `${widthPx}px` });
+        th.setCssProps({ "--gdrive-col-min-width": `${widthPx}px` });
       }
     }
 
@@ -231,9 +231,9 @@ export class SheetRenderer {
         if (cell.italic) td.addClass("is-italic");
         if (cell.isNumeric && !cell.align) td.addClass("is-numeric");
         const cellProps: Record<string, string> = {};
-        if (cell.align) cellProps["text-align"] = cell.align;
+        if (cell.align) cellProps["--gdrive-cell-align"] = cell.align;
         if (cell.bgColor) {
-          cellProps["background-color"] = cell.bgColor;
+          cellProps["--gdrive-cell-bg"] = cell.bgColor;
           td.addClass("has-custom-bg");
         }
         if (Object.keys(cellProps).length > 0) {

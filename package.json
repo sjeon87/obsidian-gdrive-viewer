@@ -1,6 +1,6 @@
 {
   "name": "obsidian-gdrive-viewer",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Obsidian plugin (desktop & mobile) to open and view Google Drive documents (Google Docs, Sheets, Slides, and MS Office files).",
   "main": "main.js",
   "scripts": {

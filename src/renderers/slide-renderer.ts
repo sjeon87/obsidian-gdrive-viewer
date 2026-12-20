@@ -262,10 +262,10 @@ export class PptxSlideRenderer {
   ): void {
     const card = parent.createDiv({ cls: "gdrive-pptx-card" });
     const cardProps: Record<string, string> = {
-      "aspect-ratio": String(Math.round(aspectRatio * 1000) / 1000),
+      "--gdrive-slide-ratio": String(Math.round(aspectRatio * 1000) / 1000),
     };
     if (slide.backgroundColor) {
-      cardProps["background-color"] = slide.backgroundColor;
+      cardProps["--gdrive-slide-bg"] = slide.backgroundColor;
     }
     card.setCssProps(cardProps);
 
@@ -287,10 +287,10 @@ export class PptxSlideRenderer {
           const pProps: Record<string, string> = {};
           if (para.isBullet) {
             p.addClass("is-bullet");
-            pProps["margin-left"] = `${(para.level + 1) * 1.1}em`;
+            pProps["--gdrive-para-indent"] = `${(para.level + 1) * 1.1}em`;
           }
           if (para.align) {
-            pProps["text-align"] = para.align;
+            pProps["--gdrive-para-align"] = para.align;
           }
           if (Object.keys(pProps).length > 0) {
             p.setCssProps(pProps);
@@ -307,10 +307,10 @@ export class PptxSlideRenderer {
             if (run.underline) span.addClass("is-underline");
 
             const runProps: Record<string, string> = {};
-            if (run.color) runProps.color = run.color;
+            if (run.color) runProps["--gdrive-run-color"] = run.color;
             if (run.fontSizePt) {
               const scaled = Math.max(11, Math.min(34, Math.round(run.fontSizePt * 0.72)));
-              runProps["font-size"] = `${scaled}px`;
+              runProps["--gdrive-run-size"] = `${scaled}px`;
             }
             if (Object.keys(runProps).length > 0) {
               span.setCssProps(runProps);

@@ -2,8 +2,8 @@
    Google Drive Document Viewer — Desktop & Mobile Responsive Styles
    ========================================================================== */
 
-.gdrive-view-container {
-  padding: 0 !important;
+.workspace-leaf-content .view-content.gdrive-view-container {
+  padding: 0;
   display: flex;
   flex-direction: column;
   height: 100%;
@@ -11,6 +11,7 @@
 }
 
 .gdrive-codeblock-wrapper {
+  height: var(--gdrive-embed-height, 540px);
   border: 1px solid var(--background-modifier-border);
   border-radius: var(--radius-m, 8px);
   overflow: hidden;
@@ -114,22 +115,22 @@
   background: var(--background-primary);
 }
 
-.gdrive-mode-btn {
-  border: none !important;
-  box-shadow: none !important;
-  border-radius: 0 !important;
-  background: transparent !important;
-  color: var(--text-muted) !important;
-  padding: 4px 10px !important;
-  font-size: 12px !important;
-  height: auto !important;
+.gdrive-viewer-root .gdrive-mode-switch button.gdrive-mode-btn {
+  border: none;
+  box-shadow: none;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-muted);
+  padding: 4px 10px;
+  font-size: 12px;
+  height: auto;
   min-height: 28px;
   cursor: pointer;
 }
 
-.gdrive-mode-btn.is-active {
-  background: var(--interactive-accent) !important;
-  color: var(--text-on-accent) !important;
+.gdrive-viewer-root .gdrive-mode-switch button.gdrive-mode-btn.is-active {
+  background: var(--interactive-accent);
+  color: var(--text-on-accent);
 }
 
 /* Buttons */
@@ -337,6 +338,7 @@
   padding: 32px 36px;
   border-radius: var(--radius-m, 8px);
   line-height: 1.65;
+  font-size: var(--gdrive-font-size, 100%);
   word-wrap: break-word;
   overflow-wrap: break-word;
 }
@@ -345,21 +347,6 @@
   background: var(--background-primary);
   color: var(--text-normal);
   border: 1px solid var(--background-modifier-border);
-}
-
-/* Override dark-on-dark inline text colors in Theme mode while keeping links clear */
-.theme-dark .gdrive-doc-content.gdrive-doc-theme,
-.theme-dark .gdrive-doc-content.gdrive-doc-theme p,
-.theme-dark .gdrive-doc-content.gdrive-doc-theme span,
-.theme-dark .gdrive-doc-content.gdrive-doc-theme li,
-.theme-dark .gdrive-doc-content.gdrive-doc-theme td,
-.theme-dark .gdrive-doc-content.gdrive-doc-theme th,
-.theme-dark .gdrive-doc-content.gdrive-doc-theme h1,
-.theme-dark .gdrive-doc-content.gdrive-doc-theme h2,
-.theme-dark .gdrive-doc-content.gdrive-doc-theme h3,
-.theme-dark .gdrive-doc-content.gdrive-doc-theme h4 {
-  color: var(--text-normal) !important;
-  background-color: transparent !important;
 }
 
 .gdrive-doc-content.gdrive-doc-paper {
@@ -443,14 +430,14 @@
   flex: 1 1 160px;
 }
 
-.gdrive-sheet-search-input {
-  border: none !important;
-  background: transparent !important;
-  box-shadow: none !important;
-  padding: 4px 0 !important;
-  font-size: 12px !important;
+.gdrive-viewer-root .gdrive-sheet-search input[type="search"].gdrive-sheet-search-input {
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  padding: 4px 0;
+  font-size: 12px;
   width: 100%;
-  height: 26px !important;
+  height: 26px;
 }
 
 .gdrive-sheet-stats {
@@ -540,7 +527,7 @@
   z-index: 3;
   padding: 5px 8px;
   text-align: center;
-  min-width: 84px;
+  min-width: var(--gdrive-col-min-width, 84px);
 }
 
 .gdrive-sheet-row-header {
@@ -561,6 +548,7 @@
   white-space: pre-wrap;
   word-break: break-word;
   vertical-align: top;
+  text-align: var(--gdrive-cell-align, left);
   cursor: cell;
   user-select: text;
 }
@@ -574,11 +562,12 @@
 }
 
 .gdrive-sheet-cell.is-numeric {
-  text-align: right;
+  text-align: var(--gdrive-cell-align, right);
   font-variant-numeric: tabular-nums;
 }
 
 .gdrive-sheet-cell.has-custom-bg {
+  background-color: var(--gdrive-cell-bg);
   color: #1f2328;
 }
 
@@ -617,23 +606,23 @@
   flex-shrink: 0;
 }
 
-.gdrive-sheet-tab {
-  border: 1px solid transparent !important;
-  background: transparent !important;
-  color: var(--text-muted) !important;
-  padding: 5px 12px !important;
-  border-radius: var(--radius-s, 6px) !important;
-  font-size: 12px !important;
+.gdrive-viewer-root .gdrive-sheet-tabs button.gdrive-sheet-tab {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  padding: 5px 12px;
+  border-radius: var(--radius-s, 6px);
+  font-size: 12px;
   white-space: nowrap;
   flex-shrink: 0;
   cursor: pointer;
-  box-shadow: none !important;
+  box-shadow: none;
 }
 
-.gdrive-sheet-tab.is-active {
-  background: var(--background-primary) !important;
-  border-color: var(--background-modifier-border) !important;
-  color: var(--interactive-accent) !important;
+.gdrive-viewer-root .gdrive-sheet-tabs button.gdrive-sheet-tab.is-active {
+  background: var(--background-primary);
+  border-color: var(--background-modifier-border);
+  color: var(--interactive-accent);
   font-weight: 600;
 }
 
@@ -684,6 +673,8 @@
 
 .gdrive-pdf-canvas {
   display: block;
+  width: var(--gdrive-canvas-w, auto);
+  height: var(--gdrive-canvas-h, auto);
   background: #ffffff;
   border-radius: 4px;
   box-shadow: 0 4px 18px rgba(0, 0, 0, 0.28);
@@ -714,24 +705,24 @@
   padding: 4px 2px;
 }
 
-.gdrive-slide-pill {
+.gdrive-viewer-root .gdrive-slide-strip button.gdrive-slide-pill {
   min-width: 30px;
   height: 28px;
-  padding: 0 8px !important;
-  border-radius: 999px !important;
-  border: 1px solid var(--background-modifier-border) !important;
-  background: var(--background-primary) !important;
-  color: var(--text-muted) !important;
-  font-size: 12px !important;
+  padding: 0 8px;
+  border-radius: 999px;
+  border: 1px solid var(--background-modifier-border);
+  background: var(--background-primary);
+  color: var(--text-muted);
+  font-size: 12px;
   cursor: pointer;
   flex-shrink: 0;
-  box-shadow: none !important;
+  box-shadow: none;
 }
 
-.gdrive-slide-pill.is-active {
-  background: var(--interactive-accent) !important;
-  border-color: var(--interactive-accent) !important;
-  color: var(--text-on-accent) !important;
+.gdrive-viewer-root .gdrive-slide-strip button.gdrive-slide-pill.is-active {
+  background: var(--interactive-accent);
+  border-color: var(--interactive-accent);
+  color: var(--text-on-accent);
   font-weight: 600;
 }
 
@@ -740,7 +731,8 @@
   width: 100%;
   max-width: 920px;
   min-height: 240px;
-  background: #ffffff;
+  aspect-ratio: var(--gdrive-slide-ratio, 1.778);
+  background-color: var(--gdrive-slide-bg, #ffffff);
   color: #1f2328;
   border-radius: 6px;
   box-shadow: 0 4px 18px rgba(0, 0, 0, 0.25);
@@ -758,12 +750,19 @@
 
 .gdrive-pptx-para {
   margin: 0.25em 0;
+  margin-left: var(--gdrive-para-indent, 0);
+  text-align: var(--gdrive-para-align, inherit);
   line-height: 1.45;
 }
 
 .gdrive-pptx-para.is-bullet::before {
   content: "• ";
   font-weight: 700;
+}
+
+.gdrive-pptx-run {
+  color: var(--gdrive-run-color, inherit);
+  font-size: var(--gdrive-run-size, inherit);
 }
 
 .gdrive-pptx-run.is-bold {
@@ -939,22 +938,22 @@
   padding-bottom: 2px;
 }
 
-.gdrive-filter-pill {
-  border: 1px solid var(--background-modifier-border) !important;
-  background: var(--background-secondary) !important;
-  color: var(--text-muted) !important;
-  border-radius: 999px !important;
-  padding: 4px 12px !important;
-  font-size: 12px !important;
+.gdrive-browser-modal .gdrive-browser-filters button.gdrive-filter-pill {
+  border: 1px solid var(--background-modifier-border);
+  background: var(--background-secondary);
+  color: var(--text-muted);
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: 12px;
   white-space: nowrap;
   cursor: pointer;
-  box-shadow: none !important;
+  box-shadow: none;
 }
 
-.gdrive-filter-pill.is-active {
-  background: var(--interactive-accent) !important;
-  border-color: var(--interactive-accent) !important;
-  color: var(--text-on-accent) !important;
+.gdrive-browser-modal .gdrive-browser-filters button.gdrive-filter-pill.is-active {
+  background: var(--interactive-accent);
+  border-color: var(--interactive-accent);
+  color: var(--text-on-accent);
 }
 
 .gdrive-browser-list {

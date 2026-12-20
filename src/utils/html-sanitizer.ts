@@ -139,7 +139,10 @@ export function isSafeImgSrc(rawSrc: string): boolean {
 /**
  * Strip unsafe CSS expressions/urls/positioning from inline style attributes.
  */
-export function sanitizeInlineStyle(rawStyle: string): string {
+export function sanitizeInlineStyle(
+  rawStyle: string,
+  options: { stripColors?: boolean } = {},
+): string {
   const parts = rawStyle.split(";");
   const safeParts: string[] = [];
 
@@ -157,6 +160,12 @@ export function sanitizeInlineStyle(rawStyle: string): string {
       prop === "position" ||
       prop === "z-index" ||
       prop === "content"
+    ) {
+      continue;
+    }
+    if (
+      options.stripColors &&
+      (prop === "color" || prop === "background" || prop === "background-color")
     ) {
       continue;
     }
@@ -189,7 +198,10 @@ function decodeMinimalEntities(val: string): string {
 /**
  * Sanitize untrusted HTML string (from Google Docs export or .docx) to safe HTML.
  */
-export function sanitizeDocumentHtml(rawHtml: string): string {
+export function sanitizeDocumentHtml(
+  rawHtml: string,
+  options: { stripColors?: boolean } = {},
+): string {
   let html = rawHtml;
 
   // 1. Strip HTML comments
@@ -242,7 +254,7 @@ export function sanitizeDocumentHtml(rawHtml: string): string {
           }
 
           if (attrName === "style") {
-            const cleanStyle = sanitizeInlineStyle(rawVal);
+            const cleanStyle = sanitizeInlineStyle(rawVal, options);
             if (cleanStyle) {
               attrsOut.push(`style="${escapeAttrValue(cleanStyle)}"`);
             }
@@ -275,7 +287,11 @@ export function sanitizeDocumentHtml(rawHtml: string): string {
  * Inline sanitized Google Docs class-based CSS rules directly onto matching elements'
  * `style` attributes so document styling works without creating any `<style>` element.
  */
-export function inlineGoogleDocsStyles(sanitizedHtml: string, rawCss: string): string {
+export function inlineGoogleDocsStyles(
+  sanitizedHtml: string,
+  rawCss: string,
+  options: { stripColors?: boolean } = {},
+): string {
   if (!rawCss.trim()) return sanitizedHtml;
 
   const cleanedCss = rawCss
@@ -289,7 +305,7 @@ export function inlineGoogleDocsStyles(sanitizedHtml: string, rawCss: string): s
 
   while ((match = ruleRe.exec(cleanedCss)) !== null) {
     const selectorGroup = match[1].trim();
-    const safeDecls = sanitizeInlineStyle(match[2].trim());
+    const safeDecls = sanitizeInlineStyle(match[2].trim(), options);
     if (!selectorGroup || !safeDecls) continue;
 
     for (const rawSel of selectorGroup.split(",")) {
@@ -320,7 +336,10 @@ export function inlineGoogleDocsStyles(sanitizedHtml: string, rawCss: string): s
 
       const styleMatch = rawAttrs.match(/\bstyle="([^"]*)"/i);
       if (styleMatch) {
-        const combined = sanitizeInlineStyle(`${mergedDecls.join(";")};${styleMatch[1]}`);
+        const combined = sanitizeInlineStyle(
+          `${mergedDecls.join(";")};${styleMatch[1]}`,
+          options,
+        );
         const updatedAttrs = rawAttrs.replace(
           /\bstyle="[^"]*"/i,
           `style="${escapeAttrValue(combined)}"`,
@@ -328,7 +347,7 @@ export function inlineGoogleDocsStyles(sanitizedHtml: string, rawCss: string): s
         return `<${tag}${updatedAttrs}${selfClose}>`;
       }
 
-      const combined = sanitizeInlineStyle(mergedDecls.join(";"));
+      const combined = sanitizeInlineStyle(mergedDecls.join(";"), options);
       return `<${tag}${rawAttrs} style="${escapeAttrValue(combined)}"${selfClose}>`;
     },
   );

@@ -92,10 +92,19 @@ export class DocRenderer {
     const pageEl = scrollArea.createDiv({ cls: "gdrive-doc-content" });
     this.contentHostEl = pageEl;
 
-    // Sanitize HTML and inline Google Docs class rules (avoids injecting <style> elements)
-    const sanitized = sanitizeDocumentHtml(this.doc.bodyHtml);
+    this.applyThemeMode();
+    this.applyZoom();
+  }
+
+  private renderDocumentBody(): void {
+    if (!this.contentHostEl) return;
+    this.contentHostEl.empty();
+
+    // Strip forced text/background colors in Theme mode so dark/light themes stay readable without !important
+    const stripColors = this.themeMode === "theme";
+    const sanitized = sanitizeDocumentHtml(this.doc.bodyHtml, { stripColors });
     const styledHtml = this.doc.stylesCss.trim()
-      ? inlineGoogleDocsStyles(sanitized, this.doc.stylesCss)
+      ? inlineGoogleDocsStyles(sanitized, this.doc.stylesCss, { stripColors })
       : sanitized;
 
     const parsed = new DOMParser().parseFromString(styledHtml, "text/html");
@@ -103,10 +112,7 @@ export class DocRenderer {
     while (parsed.body.firstChild) {
       fragment.appendChild(this.container.doc.adoptNode(parsed.body.firstChild));
     }
-    pageEl.appendChild(fragment);
-
-    this.applyThemeMode();
-    this.applyZoom();
+    this.contentHostEl.appendChild(fragment);
   }
 
   private async copyAsMarkdown(): Promise<void> {
@@ -129,7 +135,9 @@ export class DocRenderer {
       this.zoomLabelEl.textContent = `${this.fontScale}%`;
     }
     if (this.contentHostEl) {
-      this.contentHostEl.setCssProps({ "font-size": `${this.fontScale}%` });
+      this.contentHostEl.setCssProps({
+        "--gdrive-font-size": `${this.fontScale}%`,
+      });
     }
   }
 
@@ -137,6 +145,7 @@ export class DocRenderer {
     if (this.contentHostEl) {
       this.contentHostEl.toggleClass("gdrive-doc-paper", this.themeMode === "paper");
       this.contentHostEl.toggleClass("gdrive-doc-theme", this.themeMode === "theme");
+      this.renderDocumentBody();
     }
     if (this.themeBtnEl) {
       this.themeBtnEl.empty();

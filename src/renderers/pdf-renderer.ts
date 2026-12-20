@@ -472,8 +472,8 @@ export class PdfRenderer {
       canvas.width = Math.max(1, Math.floor(renderViewport.width));
       canvas.height = Math.max(1, Math.floor(renderViewport.height));
       canvas.setCssProps({
-        width: `${cssWidth}px`,
-        height: `${cssHeight}px`,
+        "--gdrive-canvas-w": `${cssWidth}px`,
+        "--gdrive-canvas-h": `${cssHeight}px`,
       });
 
       const ctx = canvas.getContext("2d");
