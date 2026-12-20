@@ -6,6 +6,8 @@
 
 Open and view **Google Docs** (Word), **Google Sheets** (Excel), **Google Slides** (PowerPoint), and uploaded Microsoft Office files (`.docx`, `.xlsx`, `.pptx`, `.csv`, `.pdf`) directly inside Obsidian — on **both Desktop and Mobile (iOS & Android)**.
 
+👉 **[Install from Obsidian Community Plugins](https://community.obsidian.md/plugins/gdrive-viewer)**
+
 ## Why Native Rendering for Mobile?
 
 Obsidian Mobile runs inside iOS `WKWebView` / Android WebView, where Google blocks account login inside `<iframe>` embeds and isolates third-party cookies.  
@@ -63,15 +65,26 @@ To view **private** Google Drive documents on Desktop and Mobile:
    - **Mobile standalone (zero server)**: Tap **Sign in with Google**, approve in Safari/Chrome, copy the redirected `http://127.0.0.1:18539/callback?code=...` address bar URL, and paste it into **Complete Sign-in** in settings.
    - **Mobile standalone (1-tap return)**: Optionally host [`oauth-bridge/index.html`](./oauth-bridge/index.html) (e.g., on GitHub Pages) with a Web OAuth client and set its URL in **Custom OAuth Redirect URI** so Safari/Chrome redirects straight back to `obsidian://gdrive-viewer-oauth`.
 
-## Installation (Manual)
+## Installation
 
-1. Build the plugin:
-   ```bash
-   npm install
-   npm run build
-   ```
-2. Copy `main.js`, `manifest.json`, and `styles.css` into `<your-vault>/.obsidian/plugins/gdrive-viewer/`.
-3. Enable **Google Drive Document Viewer** in **Obsidian → Settings → Community Plugins**.
+### From Obsidian Community Plugins (Recommended)
+
+1. Open **Settings → Community plugins** in Obsidian and click **Browse**.
+2. Search for **Google Drive Document Viewer** (or open [the plugin directory page](https://community.obsidian.md/plugins/gdrive-viewer)).
+3. Click **Install**, then **Enable**.
+
+### Via BRAT
+
+1. Install and enable the [BRAT](https://github.com/TfTHacker/obsidian42-brat) plugin in Obsidian.
+2. Open BRAT settings → **Add Beta plugin**.
+3. Enter `sjeon87/obsidian-gdrive-viewer` and click **Add Plugin**.
+4. Enable **Google Drive Document Viewer** in **Settings → Community plugins**.
+
+### Manual Installation
+
+1. Download `main.js`, `manifest.json`, and `styles.css` from the [latest release](https://github.com/sjeon87/obsidian-gdrive-viewer/releases/latest) (or build with `npm install && npm run build`).
+2. Copy all three files into `<your-vault>/.obsidian/plugins/gdrive-viewer/`.
+3. Reload Obsidian and enable **Google Drive Document Viewer** in **Settings → Community plugins**.
 
 ## Development & Tests
 

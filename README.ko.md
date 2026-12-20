@@ -6,6 +6,8 @@
 
 **Google Docs(워드)**, **Google Sheets(엑셀)**, **Google Slides(파워포인트)** 및 구글 드라이브에 업로드된 MS Office 파일(`.docx`, `.xlsx`, `.pptx`, `.csv`, `.pdf`)을 **데스크톱과 모바일(iOS / Android) 옵시디언 내부에서 바로 열어보는** 플러그인입니다.
 
+👉 **[Obsidian 커뮤니티 플러그인에서 설치하기](https://community.obsidian.md/plugins/gdrive-viewer)**
+
 ## 왜 모바일에서도 잘 동작하나요?
 
 옵시디언 모바일(iOS `WKWebView` / Android WebView)에서는 보안 정책상 `<iframe>` 내부의 구글 계정 로그인이 차단되어, 단순 iframe 방식으로는 비공개 구글 드라이브 문서를 볼 수 없습니다.
@@ -61,15 +63,26 @@
    - **모바일 단독 로그인 (서버 불필요)**: 모바일에서 **Sign in with Google** → 브라우저에서 승인 후 리디렉션된 주소창(`http://127.0.0.1:18539/callback?code=...`)을 복사해 설정의 **Complete Sign-in** 입력창에 붙여넣으면 즉시 연결됩니다.
    - **모바일 원탭 자동 복귀 (선택)**: [`oauth-bridge/index.html`](./oauth-bridge/index.html) 정적 파일을 GitHub Pages 등에 호스팅하고 **Custom OAuth Redirect URI**에 입력하면 `obsidian://gdrive-viewer-oauth`로 자동 복귀합니다.
 
-## 수동 설치 방법
+## 설치 방법
 
-1. 빌드 실행:
-   ```bash
-   npm install
-   npm run build
-   ```
-2. 생성된 `main.js`, `manifest.json`, `styles.css` 세 파일을 `<볼트경로>/.obsidian/plugins/gdrive-viewer/` 폴더에 복사합니다.
-3. 옵시디언 **설정 → 커뮤니티 플러그인**에서 **Google Drive Document Viewer**를 활성화합니다.
+### 커뮤니티 플러그인에서 설치 (권장)
+
+1. 옵시디언 **설정 → 커뮤니티 플러그인 → 탐색(Browse)**을 엽니다.
+2. **Google Drive Document Viewer**를 검색하거나 [플러그인 페이지](https://community.obsidian.md/plugins/gdrive-viewer)에서 엽니다.
+3. **설치(Install)** 후 **활성화(Enable)**합니다.
+
+### BRAT으로 설치
+
+1. 옵시디언에서 [BRAT](https://github.com/TfTHacker/obsidian42-brat) 플러그인을 설치하고 활성화합니다.
+2. BRAT 설정 → **Add Beta plugin**을 클릭합니다.
+3. `sjeon87/obsidian-gdrive-viewer`를 입력하고 **Add Plugin**을 누릅니다.
+4. **설정 → 커뮤니티 플러그인**에서 **Google Drive Document Viewer**를 활성화합니다.
+
+### 수동 설치
+
+1. [최신 릴리즈](https://github.com/sjeon87/obsidian-gdrive-viewer/releases/latest)에서 `main.js`, `manifest.json`, `styles.css`를 다운로드합니다(또는 `npm install && npm run build` 실행).
+2. 세 파일을 `<볼트경로>/.obsidian/plugins/gdrive-viewer/` 폴더에 복사합니다.
+3. 옵시디언을 재시작하거나 플러그인을 새로고침한 뒤 **Google Drive Document Viewer**를 활성화합니다.
 
 ## 테스트 및 빌드
 
