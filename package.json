@@ -1,0 +1,33 @@
+{
+  "name": "obsidian-gdrive-viewer",
+  "version": "1.0.0",
+  "description": "Obsidian plugin (desktop & mobile) to open and view Google Drive documents (Google Docs, Sheets, Slides, and MS Office files).",
+  "main": "main.js",
+  "scripts": {
+    "dev": "node esbuild.config.mjs",
+    "build": "tsc -noEmit -skipLibCheck && node esbuild.config.mjs production",
+    "typecheck": "tsc -noEmit -skipLibCheck",
+    "test": "node --experimental-strip-types --test tests/*.test.ts"
+  },
+  "keywords": [
+    "obsidian",
+    "obsidian-plugin",
+    "google-drive",
+    "google-docs",
+    "google-sheets",
+    "google-slides",
+    "office-viewer",
+    "mobile"
+  ],
+  "author": "Seth Jeon",
+  "license": "MIT",
+  "dependencies": {
+    "fflate": "^0.8.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "esbuild": "^0.25.0",
+    "obsidian": "latest",
+    "typescript": "^5.8.0"
+  }
+}

@@ -1,0 +1,84 @@
+# Google Drive Document Viewer for Obsidian
+
+[한국어 문서 (README.ko.md)](./README.ko.md)
+
+Open and view **Google Docs** (Word), **Google Sheets** (Excel), **Google Slides** (PowerPoint), and uploaded Microsoft Office files (`.docx`, `.xlsx`, `.pptx`, `.csv`, `.pdf`) directly inside Obsidian — on **both Desktop and Mobile (iOS & Android)**.
+
+## Why Native Rendering for Mobile?
+
+Obsidian Mobile runs inside iOS `WKWebView` / Android WebView, where Google blocks account login inside `<iframe>` embeds and isolates third-party cookies.  
+This plugin solves that by combining:
+
+1. **Native In-Obsidian Renderers (Desktop & Mobile)** powered by Google Drive API (for private & public files) and direct export endpoints (for public/link-shared files):
+   - **Google Docs & `.docx`**: Unzips exported HTML + embedded images as inline data URLs, sanitizes HTML safely, supports **Obsidian Theme (Dark/Light)** vs **Original White Paper** toggle, font scaling, and **Copy as Markdown**.
+   - **Google Sheets, `.xlsx` & `.csv`**: Pure-TypeScript spreadsheet engine with multi-sheet tabs (honors `#gid=...`), live row filter/search, Excel-style formula bar, merged cells, frozen headers, formatted dates/numbers, row batching for smooth mobile scrolling, and **Copy as Markdown Table**.
+   - **Google Slides & `.pptx`**: Uses Obsidian's built-in `loadPdfJs()` for pixel-perfect Google Slides decks (plus a native `.pptx` slide renderer) with **Single Slide Deck** mode (swipe left/right on mobile, arrow keys on desktop) and **Continuous Scroll** mode, zoom controls, and speaker notes/outline drawer.
+2. **Optional Embed (`iframe`) & PDF Modes**: Switch any open document between `Native`, `PDF`, and `Embed` right from the toolbar.
+
+## Ways to Open Documents
+
+1. **Vault Shortcut Files (`.gdoc`, `.gsheet`, `.gslides`)**  
+   Click `.gdoc`, `.gsheet`, or `.gslides` files directly in File Explorer or link them via `[[Quarterly Plan.gsheet]]`. Supports Google Drive for Desktop JSON format as well as plain URL / `.url` shortcuts.
+2. **Inline Markdown Embeds (`gdrive` code block)**  
+   ````markdown
+   ```gdrive
+   https://docs.google.com/spreadsheets/d/YOUR_FILE_ID/edit#gid=0
+   ```
+   ````
+   With optional parameters:
+   ````markdown
+   ```gdrive
+   url: https://docs.google.com/document/d/YOUR_FILE_ID/edit
+   mode: auto
+   height: 560
+   title: Product Spec
+   sheet: Summary
+   ```
+   ````
+3. **Clickable Links in Notes**  
+   Clicking any Google Docs, Sheets, Slides, or Drive link in Reading View opens it directly in an Obsidian tab (hold `Shift` + click to open in your external browser, or toggle in settings). Right-click a URL in the editor for the context menu option.
+4. **Google Drive Browser & Commands**  
+   - **Browse Google Drive documents**: Search and filter your Drive Docs, Sheets, Slides, Office, and PDF files; open in tab, insert `gdrive` embed, insert Markdown link, or save a `.gdoc`/`.gsheet`/`.gslides` shortcut.
+   - **Open Google Drive URL in tab**
+   - **Create Google Drive shortcut file (.gdoc / .gsheet / .gslides)**
+   - **Refresh active Google Drive document**
+
+## Viewing Private Documents (Desktop & Mobile OAuth Setup)
+
+Public ("Anyone with the link") and Published-to-web documents work **immediately without signing in**.
+
+To view **private** Google Drive documents on Desktop and Mobile:
+
+1. Open [Google Cloud Console](https://console.cloud.google.com/) and create/select a project.
+2. Go to **APIs & Services → Library** and enable **Google Drive API**.
+3. Configure **Google Auth Platform (OAuth consent screen)** as **External** and add your Google email under **Test users**.
+4. Create an **OAuth 2.0 Client ID**:
+   - Choose **Desktop app** (recommended — works out of the box on Desktop via automatic local loopback AND on Mobile via URL copy-paste or synced plugin tokens).
+   - Paste the **Client ID** and **Client Secret** into **Settings → Google Drive Document Viewer**.
+5. Click **Sign in with Google**:
+   - **Desktop**: Completes automatically via local `127.0.0.1` loopback.
+   - **Mobile (easiest)**: If you sync `.obsidian/plugins/gdrive-viewer/data.json` between Desktop and Mobile (Obsidian Sync, iCloud, Git, Syncthing, etc.), signing in once on Desktop automatically authenticates Mobile!
+   - **Mobile standalone (zero server)**: Tap **Sign in with Google**, approve in Safari/Chrome, copy the redirected `http://127.0.0.1:18539/callback?code=...` address bar URL, and paste it into **Complete Sign-in** in settings.
+   - **Mobile standalone (1-tap return)**: Optionally host [`oauth-bridge/index.html`](./oauth-bridge/index.html) (e.g., on GitHub Pages) with a Web OAuth client and set its URL in **Custom OAuth Redirect URI** so Safari/Chrome redirects straight back to `obsidian://gdrive-viewer-oauth`.
+
+## Installation (Manual)
+
+1. Build the plugin:
+   ```bash
+   npm install
+   npm run build
+   ```
+2. Copy `main.js`, `manifest.json`, and `styles.css` into `<your-vault>/.obsidian/plugins/gdrive-viewer/`.
+3. Enable **Google Drive Document Viewer** in **Obsidian → Settings → Community Plugins**.
+
+## Development & Tests
+
+```bash
+npm test         # Run unit tests (URL/shortcut parser, XML, XLSX/CSV, DOCX, PPTX, HTML sanitizer, PKCE, cache)
+npm run typecheck
+npm run build
+```
+
+## License
+
+MIT

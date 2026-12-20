@@ -1,0 +1,9 @@
+{
+  "id": "gdrive-viewer",
+  "name": "Google Drive Document Viewer",
+  "version": "1.0.0",
+  "minAppVersion": "1.5.0",
+  "description": "Open and view Google Docs, Sheets, Slides, and Drive Office files (.docx, .xlsx, .pptx) on desktop and mobile.",
+  "author": "Seth Jeon",
+  "isDesktopOnly": false
+}

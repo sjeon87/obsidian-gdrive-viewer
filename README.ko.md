@@ -1,0 +1,82 @@
+# Google Drive Document Viewer (옵시디언 구글 드라이브 문서 뷰어)
+
+[English Documentation (README.md)](./README.md)
+
+**Google Docs(워드)**, **Google Sheets(엑셀)**, **Google Slides(파워포인트)** 및 구글 드라이브에 업로드된 MS Office 파일(`.docx`, `.xlsx`, `.pptx`, `.csv`, `.pdf`)을 **데스크톱과 모바일(iOS / Android) 옵시디언 내부에서 바로 열어보는** 플러그인입니다.
+
+## 왜 모바일에서도 잘 동작하나요?
+
+옵시디언 모바일(iOS `WKWebView` / Android WebView)에서는 보안 정책상 `<iframe>` 내부의 구글 계정 로그인이 차단되어, 단순 iframe 방식으로는 비공개 구글 드라이브 문서를 볼 수 없습니다.
+
+이 플러그인은 **네이티브 렌더링 + 선택적 Embed/PDF 모드**를 결합해 데스크톱과 모바일 모두에서 쾌적하게 동작합니다.
+
+- **Google Docs / `.docx` (워드)**: HTML+이미지를 인라인으로 안전하게 파싱·살균(XSS 방지)하여 렌더링합니다. **옵시디언 테마(다크/라이트) 맞춤 모드**와 **원본 흰 종이(Paper) 모드** 전환, 글꼴 크기 조절, **Markdown 복사**를 지원합니다.
+- **Google Sheets / `.xlsx` / `.csv` (엑셀)**: 순수 TypeScript 기반 스프레드시트 뷰어로 다중 시트 탭(`#gid=` 자동 선택), 실시간 행 검색/필터, 수식 표시줄(`fx`), 병합 셀, 고정 헤더, 날짜/숫자 서식, 대용량 시트 분할 렌더링(모바일 성능 보호), **Markdown 표 복사**를 지원합니다.
+- **Google Slides / `.pptx` (파워포인트)**: 옵시디언 내장 PDF.js(`loadPdfJs`) 기반의 선명한 슬라이드 렌더러와 네이티브 `.pptx` 렌더러를 제공합니다. 모바일 좌우 **스와이프 넘김**·데스크톱 화살표 키를 지원하는 **단일 슬라이드(Deck) 모드**, 세로 **연속 스크롤(Scroll) 모드**, 확대/축소, 발표자 노트/텍스트 개요 패널을 지원합니다.
+- **모드 전환**: 상단 툴바에서 `Native` / `PDF` / `Embed(iframe)` 모드를 언제든 전환할 수 있습니다.
+
+## 문서 열기 방법 4가지
+
+1. **볼트 내 `.gdoc` / `.gsheet` / `.gslides` 바로가기 파일 열기**  
+   파일 탐색기에서 `.gdoc`, `.gsheet`, `.gslides` 파일을 클릭하거나 노트에서 `[[분기계획.gsheet]]`로 링크해 바로 열 수 있습니다. Google Drive for Desktop JSON 포맷 및 일반 URL 텍스트 포맷을 모두 지원합니다.
+2. **마크다운 노트 내 `gdrive` 코드블록 임베드**
+   ````markdown
+   ```gdrive
+   https://docs.google.com/spreadsheets/d/YOUR_FILE_ID/edit#gid=0
+   ```
+   ````
+   옵션 지정 예시:
+   ````markdown
+   ```gdrive
+   url: https://docs.google.com/document/d/YOUR_FILE_ID/edit
+   mode: auto
+   height: 560
+   title: 프로젝트 기획서
+   sheet: 요약
+   ```
+   ````
+3. **노트 내 구글 드라이브 링크 클릭**  
+   읽기 모드(Reading View)에서 Google Docs / Sheets / Slides / Drive 링크를 클릭하면 옵시디언 새 탭에서 바로 열립니다. (외부 브라우저로 열고 싶을 때는 `Shift + 클릭`하거나 설정에서 끌 수 있습니다. 편집기에서는 링크 우클릭 메뉴를 지원합니다.)
+4. **구글 드라이브 파일 탐색기 및 명령 팔레트**
+   - `Browse Google Drive documents`: 드라이브 문서 검색·유형별 필터링 후 탭 열기, 임베드 삽입, 마크다운 링크 삽입, `.gdoc/.gsheet/.gslides` 바로가기 저장
+   - `Open Google Drive URL in tab`: URL 붙여넣어 바로 열기
+   - `Create Google Drive shortcut file (.gdoc / .gsheet / .gslides)`: 볼트에 바로가기 파일 생성
+   - `Refresh active Google Drive document`: 현재 문서 새로고침
+
+## 비공개 문서 연결 설정 (Google OAuth 2.0)
+
+**링크가 있는 모든 사용자(공개) 문서**와 **웹에 게시된 문서**는 별도 로그인 없이 설치 즉시 볼 수 있습니다.
+
+**비공개 구글 드라이브 문서**를 데스크톱과 모바일에서 열람하려면 아래 4단계를 한 번만 설정하세요.
+
+1. [Google Cloud Console](https://console.cloud.google.com/)에서 프로젝트를 생성하거나 선택합니다.
+2. **API 및 서비스 → 라이브러리**에서 **Google Drive API**를 사용 설정합니다.
+3. **Google Auth Platform(OAuth 동의 화면)**에서 **외부(External)**로 설정하고, **테스트 사용자**에 본인 구글 이메일을 추가합니다.
+4. **클라이언트(사용자 인증 정보) → OAuth 클라이언트 ID 만들기**에서 **데스크톱 앱(Desktop app)**을 선택하고 발급된 **Client ID**와 **Client Secret**을 옵시디언 **설정 → Google Drive Document Viewer**에 입력합니다.
+5. **Sign in with Google** 버튼을 클릭합니다:
+   - **데스크톱**: 로컬 `127.0.0.1` 콜백으로 자동 연결됩니다.
+   - **모바일 (가장 간편한 방법)**: Obsidian Sync, iCloud, Git, Syncthing 등으로 `.obsidian/plugins/gdrive-viewer/data.json`이 동기화된다면, 데스크톱에서 한 번 로그인해 두면 모바일에서도 자동으로 토큰을 갱신해 비공개 문서를 열람할 수 있습니다.
+   - **모바일 단독 로그인 (서버 불필요)**: 모바일에서 **Sign in with Google** → 브라우저에서 승인 후 리디렉션된 주소창(`http://127.0.0.1:18539/callback?code=...`)을 복사해 설정의 **Complete Sign-in** 입력창에 붙여넣으면 즉시 연결됩니다.
+   - **모바일 원탭 자동 복귀 (선택)**: [`oauth-bridge/index.html`](./oauth-bridge/index.html) 정적 파일을 GitHub Pages 등에 호스팅하고 **Custom OAuth Redirect URI**에 입력하면 `obsidian://gdrive-viewer-oauth`로 자동 복귀합니다.
+
+## 수동 설치 방법
+
+1. 빌드 실행:
+   ```bash
+   npm install
+   npm run build
+   ```
+2. 생성된 `main.js`, `manifest.json`, `styles.css` 세 파일을 `<볼트경로>/.obsidian/plugins/gdrive-viewer/` 폴더에 복사합니다.
+3. 옵시디언 **설정 → 커뮤니티 플러그인**에서 **Google Drive Document Viewer**를 활성화합니다.
+
+## 테스트 및 빌드
+
+```bash
+npm test         # 단위 테스트 실행
+npm run typecheck
+npm run build
+```
+
+## 라이선스
+
+MIT
