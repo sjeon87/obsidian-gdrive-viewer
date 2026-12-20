@@ -1,6 +1,8 @@
 # Google Drive Document Viewer (옵시디언 구글 드라이브 문서 뷰어)
 
-[English Documentation (README.md)](./README.md)
+[English](README.md) | **한국어**
+
+<a href="https://www.buymeacoffee.com/lungo" target="_blank"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee" height="41" width="174"></a>
 
 **Google Docs(워드)**, **Google Sheets(엑셀)**, **Google Slides(파워포인트)** 및 구글 드라이브에 업로드된 MS Office 파일(`.docx`, `.xlsx`, `.pptx`, `.csv`, `.pdf`)을 **데스크톱과 모바일(iOS / Android) 옵시디언 내부에서 바로 열어보는** 플러그인입니다.
 

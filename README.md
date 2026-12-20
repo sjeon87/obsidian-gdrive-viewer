@@ -1,6 +1,8 @@
 # Google Drive Document Viewer for Obsidian
 
-[한국어 문서 (README.ko.md)](./README.ko.md)
+**English** | [한국어](README.ko.md)
+
+<a href="https://www.buymeacoffee.com/lungo" target="_blank"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee" height="41" width="174"></a>
 
 Open and view **Google Docs** (Word), **Google Sheets** (Excel), **Google Slides** (PowerPoint), and uploaded Microsoft Office files (`.docx`, `.xlsx`, `.pptx`, `.csv`, `.pdf`) directly inside Obsidian — on **both Desktop and Mobile (iOS & Android)**.
 
