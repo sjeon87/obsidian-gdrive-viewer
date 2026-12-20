@@ -8,7 +8,7 @@ import {
   parseXml,
   resolveZipPath,
   textContent,
-  type XmlNode,
+  type OoxmlRel,
 } from "./xml.ts";
 
 interface CellStyleInfo {
@@ -355,7 +355,9 @@ function parseWorksheet(
   }
 
   // Hyperlinks
-  const rels = relsXml ? parseRelationships(relsXml) : new Map();
+  const rels: Map<string, OoxmlRel> = relsXml
+    ? parseRelationships(relsXml)
+    : new Map<string, OoxmlRel>();
   const hyperlinks = new Map<string, string>();
   const hyperlinksNode = firstChild(root, "hyperlinks");
   if (hyperlinksNode) {
@@ -499,13 +501,13 @@ function parseWorksheet(
     };
   }
 
-  const rows: SpreadsheetCell[][] = new Array(rowCount);
+  const rows: SpreadsheetCell[][] = [];
   for (let r = 0; r < rowCount; r++) {
-    const row: SpreadsheetCell[] = new Array(colCount);
+    const row: SpreadsheetCell[] = [];
     for (let c = 0; c < colCount; c++) {
-      row[c] = cellMap.get(`${r}:${c}`) ?? { value: "" };
+      row.push(cellMap.get(`${r}:${c}`) ?? { value: "" });
     }
-    rows[r] = row;
+    rows.push(row);
   }
 
   for (const m of merges) {
@@ -578,7 +580,9 @@ export function parseXlsx(
     workbookPr?.attrs.date1904 === "1" || workbookPr?.attrs.date1904 === "true";
 
   const relsXml = readZipText(entries, "xl/_rels/workbook.xml.rels");
-  const rels = relsXml ? parseRelationships(relsXml) : new Map();
+  const rels: Map<string, OoxmlRel> = relsXml
+    ? parseRelationships(relsXml)
+    : new Map<string, OoxmlRel>();
 
   const sharedStrings = parseSharedStringsXml(
     readZipText(entries, "xl/sharedStrings.xml"),
@@ -713,7 +717,7 @@ export function parseCsv(csvText: string, title = "CSV Sheet"): ParsedWorkbook {
         sheetId: "0",
         rows,
         colCount,
-        colWidths: new Array(colCount).fill(0),
+        colWidths: new Array<number>(colCount).fill(0),
         frozenRows: rows.length > 1 ? 1 : 0,
         frozenCols: 0,
       },

@@ -2,8 +2,8 @@ import { Notice, setIcon } from "obsidian";
 import type { DocsThemeMode, ParsedDocContent } from "../types.ts";
 import {
   htmlToMarkdown,
+  inlineGoogleDocsStyles,
   sanitizeDocumentHtml,
-  scopeGoogleDocsCss,
 } from "../utils/html-sanitizer.ts";
 
 export interface DocRendererOptions {
@@ -19,7 +19,6 @@ export class DocRenderer {
   private onThemeModeChange?: (mode: DocsThemeMode) => void;
 
   private contentHostEl: HTMLElement | null = null;
-  private paperStyleEl: HTMLStyleElement | null = null;
   private zoomLabelEl: HTMLElement | null = null;
   private themeBtnEl: HTMLButtonElement | null = null;
 
@@ -84,14 +83,8 @@ export class DocRenderer {
     const copyIcon = copyMdBtn.createSpan({ cls: "gdrive-btn-icon" });
     setIcon(copyIcon, "clipboard-copy");
     copyMdBtn.createSpan({ text: "Copy MD" });
-    copyMdBtn.addEventListener("click", async () => {
-      const md = htmlToMarkdown(this.doc.bodyHtml);
-      try {
-        await navigator.clipboard.writeText(md);
-        new Notice("Copied document as Markdown");
-      } catch {
-        new Notice("Failed to copy to clipboard");
-      }
+    copyMdBtn.addEventListener("click", () => {
+      void this.copyAsMarkdown();
     });
 
     // Scrollable reading stage
@@ -99,31 +92,31 @@ export class DocRenderer {
     const pageEl = scrollArea.createDiv({ cls: "gdrive-doc-content" });
     this.contentHostEl = pageEl;
 
-    // Scoped Google Docs CSS (applied only in paper mode so dark mode stays high-contrast)
-    if (this.doc.stylesCss.trim()) {
-      const scoped = scopeGoogleDocsCss(
-        this.doc.stylesCss,
-        ".gdrive-doc-content.gdrive-doc-paper",
-      );
-      if (scoped) {
-        const styleEl = document.createElement("style");
-        styleEl.textContent = scoped;
-        scrollArea.prepend(styleEl);
-        this.paperStyleEl = styleEl;
-      }
-    }
+    // Sanitize HTML and inline Google Docs class rules (avoids injecting <style> elements)
+    const sanitized = sanitizeDocumentHtml(this.doc.bodyHtml);
+    const styledHtml = this.doc.stylesCss.trim()
+      ? inlineGoogleDocsStyles(sanitized, this.doc.stylesCss)
+      : sanitized;
 
-    // Sanitize and adopt DOM cleanly using DOMParser
-    const safeHtml = sanitizeDocumentHtml(this.doc.bodyHtml);
-    const parsed = new DOMParser().parseFromString(safeHtml, "text/html");
-    const fragment = document.createDocumentFragment();
+    const parsed = new DOMParser().parseFromString(styledHtml, "text/html");
+    const fragment = createFragment();
     while (parsed.body.firstChild) {
-      fragment.appendChild(document.adoptNode(parsed.body.firstChild));
+      fragment.appendChild(this.container.doc.adoptNode(parsed.body.firstChild));
     }
     pageEl.appendChild(fragment);
 
     this.applyThemeMode();
     this.applyZoom();
+  }
+
+  private async copyAsMarkdown(): Promise<void> {
+    const md = htmlToMarkdown(this.doc.bodyHtml);
+    try {
+      await navigator.clipboard.writeText(md);
+      new Notice("Copied document as Markdown");
+    } catch {
+      new Notice("Failed to copy to clipboard");
+    }
   }
 
   private adjustZoom(delta: number): void {
@@ -136,7 +129,7 @@ export class DocRenderer {
       this.zoomLabelEl.textContent = `${this.fontScale}%`;
     }
     if (this.contentHostEl) {
-      this.contentHostEl.style.fontSize = `${this.fontScale}%`;
+      this.contentHostEl.setCssProps({ "font-size": `${this.fontScale}%` });
     }
   }
 
@@ -153,13 +146,9 @@ export class DocRenderer {
         text: this.themeMode === "paper" ? "Paper" : "Theme",
       });
     }
-    if (this.paperStyleEl) {
-      this.paperStyleEl.disabled = this.themeMode !== "paper";
-    }
   }
 
   dispose(): void {
     this.contentHostEl = null;
-    this.paperStyleEl = null;
   }
 }

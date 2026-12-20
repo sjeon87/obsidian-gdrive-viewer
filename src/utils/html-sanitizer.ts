@@ -111,15 +111,26 @@ export function unwrapGoogleRedirectUrl(rawUrl: string): string {
   return trimmed;
 }
 
+function stripControlChars(input: string): string {
+  let out = "";
+  for (let i = 0; i < input.length; i++) {
+    const code = input.charCodeAt(i);
+    if (code > 0x1f && code !== 0x7f) {
+      out += input[i];
+    }
+  }
+  return out;
+}
+
 export function isSafeHref(rawHref: string): boolean {
-  const cleaned = rawHref.trim().replace(/[\u0000-\u001F\u007F]/g, "");
+  const cleaned = stripControlChars(rawHref.trim());
   if (!cleaned) return false;
   if (cleaned.startsWith("#")) return true;
   return /^(https?:|mailto:)/i.test(cleaned);
 }
 
 export function isSafeImgSrc(rawSrc: string): boolean {
-  const cleaned = rawSrc.trim().replace(/[\u0000-\u001F\u007F]/g, "");
+  const cleaned = stripControlChars(rawSrc.trim());
   if (!cleaned) return false;
   if (/^https?:/i.test(cleaned)) return true;
   return SAFE_DATA_IMAGE_RE.test(cleaned);
@@ -258,6 +269,69 @@ export function sanitizeDocumentHtml(rawHtml: string): string {
   );
 
   return html;
+}
+
+/**
+ * Inline sanitized Google Docs class-based CSS rules directly onto matching elements'
+ * `style` attributes so document styling works without creating any `<style>` element.
+ */
+export function inlineGoogleDocsStyles(sanitizedHtml: string, rawCss: string): string {
+  if (!rawCss.trim()) return sanitizedHtml;
+
+  const cleanedCss = rawCss
+    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .replace(/@(import|charset|namespace)\b[^;]*;/gi, "")
+    .replace(/@(font-face|page)\b[^{]*\{[^}]*\}/gi, "");
+
+  const classRules = new Map<string, string>();
+  const ruleRe = /([^{}@]+)\{([^{}]*)\}/g;
+  let match: RegExpExecArray | null;
+
+  while ((match = ruleRe.exec(cleanedCss)) !== null) {
+    const selectorGroup = match[1].trim();
+    const safeDecls = sanitizeInlineStyle(match[2].trim());
+    if (!selectorGroup || !safeDecls) continue;
+
+    for (const rawSel of selectorGroup.split(",")) {
+      const sel = rawSel.trim();
+      // Match simple class selectors like ".c0" or "span.c0" or "td.c5"
+      const clsMatch = sel.match(/^(?:[a-zA-Z0-9]+)?\.([a-zA-Z_-][a-zA-Z0-9_-]*)$/);
+      if (!clsMatch) continue;
+      const clsName = clsMatch[1];
+      const existing = classRules.get(clsName);
+      classRules.set(clsName, existing ? `${existing};${safeDecls}` : safeDecls);
+    }
+  }
+
+  if (classRules.size === 0) return sanitizedHtml;
+
+  return sanitizedHtml.replace(
+    /<([a-zA-Z][a-zA-Z0-9-]*)(\s[^>]*?)(\/?)>/g,
+    (full, tag: string, rawAttrs: string, selfClose: string) => {
+      const classMatch = rawAttrs.match(/\bclass="([^"]*)"/i);
+      if (!classMatch) return full;
+
+      const mergedDecls: string[] = [];
+      for (const cls of classMatch[1].split(/\s+/)) {
+        const decl = classRules.get(cls);
+        if (decl) mergedDecls.push(decl);
+      }
+      if (mergedDecls.length === 0) return full;
+
+      const styleMatch = rawAttrs.match(/\bstyle="([^"]*)"/i);
+      if (styleMatch) {
+        const combined = sanitizeInlineStyle(`${mergedDecls.join(";")};${styleMatch[1]}`);
+        const updatedAttrs = rawAttrs.replace(
+          /\bstyle="[^"]*"/i,
+          `style="${escapeAttrValue(combined)}"`,
+        );
+        return `<${tag}${updatedAttrs}${selfClose}>`;
+      }
+
+      const combined = sanitizeInlineStyle(mergedDecls.join(";"));
+      return `<${tag}${rawAttrs} style="${escapeAttrValue(combined)}"${selfClose}>`;
+    },
+  );
 }
 
 /**

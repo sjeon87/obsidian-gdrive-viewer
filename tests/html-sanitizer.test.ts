@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { strToU8, zipSync } from "fflate";
 import {
   htmlToMarkdown,
+  inlineGoogleDocsStyles,
   sanitizeDocumentHtml,
   scopeGoogleDocsCss,
   unwrapGoogleRedirectUrl,
@@ -79,6 +80,20 @@ describe("HTML sanitizer & Google Docs ZIP parser", () => {
     assert.equal(parsed.sourceFormat, "gdoc-zip");
     assert.ok(parsed.bodyHtml.includes("data:image/png;base64,"));
     assert.ok(parsed.stylesCss.includes(".c0{font-weight:bold}"));
+  });
+
+  it("inlines sanitized Google Docs class CSS without creating <style> tags", () => {
+    const html = '<p class="c0"><span class="c1" style="font-size:14pt">Hello</span></p>';
+    const css = `
+      .c0 { text-align: center; position: fixed; }
+      span.c1 { font-weight: 700; color: #1a73e8; }
+    `;
+    const inlined = inlineGoogleDocsStyles(html, css);
+    assert.ok(inlined.includes('style="text-align:center"'));
+    assert.ok(!inlined.includes("position:fixed"));
+    assert.ok(inlined.includes("font-weight:700"));
+    assert.ok(inlined.includes("color:#1a73e8"));
+    assert.ok(inlined.includes("font-size:14pt"));
   });
 
   it("converts document HTML to readable Markdown", () => {

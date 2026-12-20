@@ -175,7 +175,7 @@ export class PptxSlideRenderer {
     } else if (this.stageEl) {
       const target = this.stageEl.querySelector(
         `[data-slide-index="${clamped}"]`,
-      ) as HTMLElement | null;
+      );
       target?.scrollIntoView({ behavior: "smooth", block: "start" });
       this.updateNotesPanel();
     }
@@ -217,7 +217,7 @@ export class PptxSlideRenderer {
     if (this.layoutMode === "deck") {
       const slide = this.deck.slides[this.currentIndex];
       if (slide) {
-        this.stageEl.appendChild(this.buildSlideCard(slide, ratio));
+        this.renderSlideCard(this.stageEl, slide, ratio);
       }
 
       if (this.deck.slides.length > 1) {
@@ -233,8 +233,9 @@ export class PptxSlideRenderer {
         });
       }
     } else {
+      const stage = this.stageEl;
       this.deck.slides.forEach((slide, idx) => {
-        const wrap = this.stageEl!.createDiv({
+        const wrap = stage.createDiv({
           cls: "gdrive-pptx-scroll-item",
           attr: { "data-slide-index": String(idx) },
         });
@@ -242,7 +243,7 @@ export class PptxSlideRenderer {
           cls: "gdrive-pdf-page-label",
           text: `Slide ${slide.index}${slide.title ? ` — ${slide.title}` : ""}`,
         });
-        wrap.appendChild(this.buildSlideCard(slide, ratio));
+        this.renderSlideCard(wrap, slide, ratio);
         if (slide.notes) {
           const notes = wrap.createDiv({ cls: "gdrive-pptx-inline-notes" });
           notes.createEl("strong", { text: "Notes: " });
@@ -254,89 +255,88 @@ export class PptxSlideRenderer {
     this.updateNotesPanel();
   }
 
-  private buildSlideCard(slide: PptxSlide, aspectRatio: number): HTMLElement {
-    const card = document.createElement("div");
-    card.className = "gdrive-pptx-card";
-    card.style.aspectRatio = String(Math.round(aspectRatio * 1000) / 1000);
+  private renderSlideCard(
+    parent: HTMLElement,
+    slide: PptxSlide,
+    aspectRatio: number,
+  ): void {
+    const card = parent.createDiv({ cls: "gdrive-pptx-card" });
+    const cardProps: Record<string, string> = {
+      "aspect-ratio": String(Math.round(aspectRatio * 1000) / 1000),
+    };
     if (slide.backgroundColor) {
-      card.style.backgroundColor = slide.backgroundColor;
+      cardProps["background-color"] = slide.backgroundColor;
     }
+    card.setCssProps(cardProps);
 
-    const inner = document.createElement("div");
-    inner.className = "gdrive-pptx-card-content";
-    card.appendChild(inner);
+    const inner = card.createDiv({ cls: "gdrive-pptx-card-content" });
 
     if (slide.elements.length === 0) {
-      const empty = document.createElement("div");
-      empty.className = "gdrive-empty-state";
-      empty.textContent = `Slide ${slide.index}`;
-      inner.appendChild(empty);
-      return card;
+      inner.createDiv({
+        cls: "gdrive-empty-state",
+        text: `Slide ${slide.index}`,
+      });
+      return;
     }
 
     for (const el of slide.elements) {
       if (el.type === "text" && el.paragraphs) {
-        const box = document.createElement("div");
-        box.className = "gdrive-pptx-text-box";
+        const box = inner.createDiv({ cls: "gdrive-pptx-text-box" });
         for (const para of el.paragraphs) {
-          const p = document.createElement("p");
-          p.className = "gdrive-pptx-para";
+          const p = box.createEl("p", { cls: "gdrive-pptx-para" });
+          const pProps: Record<string, string> = {};
           if (para.isBullet) {
-            p.classList.add("is-bullet");
-            p.style.marginLeft = `${(para.level + 1) * 1.1}em`;
+            p.addClass("is-bullet");
+            pProps["margin-left"] = `${(para.level + 1) * 1.1}em`;
           }
           if (para.align) {
-            p.style.textAlign = para.align;
+            pProps["text-align"] = para.align;
           }
+          if (Object.keys(pProps).length > 0) {
+            p.setCssProps(pProps);
+          }
+
           for (const run of para.runs) {
             if (run.text === "\n") {
-              p.appendChild(document.createElement("br"));
+              p.createEl("br");
               continue;
             }
-            const span = document.createElement("span");
-            span.textContent = run.text;
-            if (run.bold) span.style.fontWeight = "700";
-            if (run.italic) span.style.fontStyle = "italic";
-            if (run.underline) span.style.textDecoration = "underline";
-            if (run.color) span.style.color = run.color;
+            const span = p.createSpan({ cls: "gdrive-pptx-run", text: run.text });
+            if (run.bold) span.addClass("is-bold");
+            if (run.italic) span.addClass("is-italic");
+            if (run.underline) span.addClass("is-underline");
+
+            const runProps: Record<string, string> = {};
+            if (run.color) runProps.color = run.color;
             if (run.fontSizePt) {
               const scaled = Math.max(11, Math.min(34, Math.round(run.fontSizePt * 0.72)));
-              span.style.fontSize = `${scaled}px`;
+              runProps["font-size"] = `${scaled}px`;
             }
-            p.appendChild(span);
+            if (Object.keys(runProps).length > 0) {
+              span.setCssProps(runProps);
+            }
           }
-          box.appendChild(p);
         }
-        inner.appendChild(box);
       } else if (el.type === "image" && el.imageDataUrl) {
-        const imgWrap = document.createElement("div");
-        imgWrap.className = "gdrive-pptx-img-wrap";
-        const img = document.createElement("img");
-        img.src = el.imageDataUrl;
-        img.alt = el.imageAlt ?? "Slide image";
-        img.className = "gdrive-pptx-img";
-        imgWrap.appendChild(img);
-        inner.appendChild(imgWrap);
-      } else if (el.type === "table" && el.tableRows) {
-        const tblWrap = document.createElement("div");
-        tblWrap.className = "gdrive-docx-table-wrap";
-        const tbl = document.createElement("table");
-        tbl.className = "gdrive-docx-table";
-        el.tableRows.forEach((row, rIdx) => {
-          const tr = document.createElement("tr");
-          for (const cellText of row) {
-            const cell = document.createElement(rIdx === 0 ? "th" : "td");
-            cell.textContent = cellText;
-            tr.appendChild(cell);
-          }
-          tbl.appendChild(tr);
+        const imgWrap = inner.createDiv({ cls: "gdrive-pptx-img-wrap" });
+        imgWrap.createEl("img", {
+          cls: "gdrive-pptx-img",
+          attr: {
+            src: el.imageDataUrl,
+            alt: el.imageAlt ?? "Slide image",
+          },
         });
-        tblWrap.appendChild(tbl);
-        inner.appendChild(tblWrap);
+      } else if (el.type === "table" && el.tableRows) {
+        const tblWrap = inner.createDiv({ cls: "gdrive-docx-table-wrap" });
+        const tbl = tblWrap.createEl("table", { cls: "gdrive-docx-table" });
+        el.tableRows.forEach((row, rIdx) => {
+          const tr = tbl.createEl("tr");
+          for (const cellText of row) {
+            tr.createEl(rIdx === 0 ? "th" : "td", { text: cellText });
+          }
+        });
       }
     }
-
-    return card;
   }
 
   dispose(): void {

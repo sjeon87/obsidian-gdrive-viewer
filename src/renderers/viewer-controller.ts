@@ -200,13 +200,15 @@ export class ViewerController {
       attr: { type: "button", title: "Copy Google Drive URL", "aria-label": "Copy URL" },
     });
     setIcon(copyBtn, "link");
-    copyBtn.addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(buildBrowserUrl(this.options.parsedUrl));
-        new Notice("Copied Google Drive link");
-      } catch {
-        new Notice("Failed to copy link");
-      }
+    copyBtn.addEventListener("click", () => {
+      void (async () => {
+        try {
+          await navigator.clipboard.writeText(buildBrowserUrl(this.options.parsedUrl));
+          new Notice("Copied Google Drive link");
+        } catch {
+          new Notice("Failed to copy link");
+        }
+      })();
     });
 
     // Open in external browser / Google Drive app

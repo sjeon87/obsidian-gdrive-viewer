@@ -295,7 +295,7 @@ export class PdfRenderer {
     } else if (this.stageEl) {
       const target = this.stageEl.querySelector(
         `[data-page-number="${clamped}"]`,
-      ) as HTMLElement | null;
+      );
       target?.scrollIntoView({ behavior: "smooth", block: "start" });
     }
   }
@@ -408,7 +408,7 @@ export class PdfRenderer {
             this.currentPage = pageNum;
             this.updateCounter();
 
-            const canvas = wrap.querySelector("canvas") as HTMLCanvasElement | null;
+            const canvas = wrap.querySelector("canvas");
             if (canvas && canvas.getAttribute("data-rendered") !== "1") {
               canvas.setAttribute("data-rendered", "1");
               void this.renderPageIntoCanvas(pageNum, canvas, false);
@@ -425,7 +425,7 @@ export class PdfRenderer {
       // Fallback: render first 15 pages immediately
       const limit = Math.min(total, 15);
       for (let p = 1; p <= limit; p++) {
-        const canvas = placeholders[p - 1].querySelector("canvas") as HTMLCanvasElement | null;
+        const canvas = placeholders[p - 1].querySelector("canvas");
         if (canvas) {
           void this.renderPageIntoCanvas(p, canvas, false);
         }
@@ -471,8 +471,10 @@ export class PdfRenderer {
 
       canvas.width = Math.max(1, Math.floor(renderViewport.width));
       canvas.height = Math.max(1, Math.floor(renderViewport.height));
-      canvas.style.width = `${cssWidth}px`;
-      canvas.style.height = `${cssHeight}px`;
+      canvas.setCssProps({
+        width: `${cssWidth}px`,
+        height: `${cssHeight}px`,
+      });
 
       const ctx = canvas.getContext("2d");
       if (!ctx) return;

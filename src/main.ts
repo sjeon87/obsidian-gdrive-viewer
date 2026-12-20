@@ -99,7 +99,7 @@ export default class GDriveViewerPlugin extends Plugin {
 
     // 5. Intercept clicks on Google Docs/Sheets/Slides/Drive links in Reading View
     this.registerDomEvent(
-      document,
+      activeDocument,
       "click",
       (evt: MouseEvent) => {
         if (!this.settings.interceptLinksInNotes) return;
@@ -108,7 +108,7 @@ export default class GDriveViewerPlugin extends Plugin {
 
         const target = evt.target as HTMLElement | null;
         if (!target) return;
-        const anchor = target.closest("a.external-link") as HTMLAnchorElement | null;
+        const anchor = target.closest("a.external-link");
         if (!anchor) return;
         // Do not hijack links inside our own viewer toolbar/content
         if (anchor.closest(".gdrive-viewer-root")) return;
@@ -294,7 +294,7 @@ export default class GDriveViewerPlugin extends Plugin {
       return;
     }
     const url = parsed.originalUrl || buildBrowserUrl(parsed);
-    const safeTitle = title.replace(/[\[\]]/g, "");
+    const safeTitle = title.replace(/[[\]]/g, "");
     view.editor.replaceSelection(`[${safeTitle}](${url})`);
   }
 

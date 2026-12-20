@@ -48,7 +48,9 @@ export function processGDriveCodeBlock(
 
   const heightPx = opts.height ?? deps.getSettings().defaultEmbedHeight;
   const wrapper = el.createDiv({ cls: "gdrive-codeblock-wrapper" });
-  wrapper.style.height = `${Math.max(200, Math.min(2400, heightPx))}px`;
+  wrapper.setCssProps({
+    height: `${Math.max(200, Math.min(2400, heightPx))}px`,
+  });
 
   const controller = new ViewerController(wrapper, deps, {
     parsedUrl: parsed,

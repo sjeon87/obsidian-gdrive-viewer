@@ -54,7 +54,7 @@ export class OpenGDriveUrlModal extends Modal {
           .onChange((val) => {
             this.urlValue = val.trim();
           });
-        text.inputEl.style.width = "100%";
+        text.inputEl.addClass("gdrive-full-width");
         text.inputEl.addEventListener("keydown", (e: KeyboardEvent) => {
           if (e.key === "Enter") {
             e.preventDefault();
@@ -76,7 +76,7 @@ export class OpenGDriveUrlModal extends Modal {
           .onChange((val) => {
             this.titleValue = val.trim();
           });
-        text.inputEl.style.width = "100%";
+        text.inputEl.addClass("gdrive-full-width");
       });
 
     const actions = contentEl.createDiv({ cls: "gdrive-modal-actions" });

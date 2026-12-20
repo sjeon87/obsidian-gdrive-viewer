@@ -766,6 +766,22 @@
   font-weight: 700;
 }
 
+.gdrive-pptx-run.is-bold {
+  font-weight: 700;
+}
+
+.gdrive-pptx-run.is-italic {
+  font-style: italic;
+}
+
+.gdrive-pptx-run.is-underline {
+  text-decoration: underline;
+}
+
+.gdrive-full-width {
+  width: 100%;
+}
+
 .gdrive-pptx-img-wrap {
   display: flex;
   justify-content: center;

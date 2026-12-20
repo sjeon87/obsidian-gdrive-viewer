@@ -183,7 +183,7 @@ export class GoogleAuthManager {
     this.closeLoopbackServer();
 
     const dynamicRequire = (
-      globalThis as unknown as { require?: (id: string) => unknown }
+      window as unknown as { require?: (id: string) => unknown }
     ).require;
     if (typeof dynamicRequire !== "function") {
       return null;

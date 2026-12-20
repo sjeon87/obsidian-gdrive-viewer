@@ -15,7 +15,7 @@ export function base64UrlEncode(bytes: Uint8Array): string {
 
 export function generateRandomUrlSafeString(byteLength = 32): string {
   const bytes = new Uint8Array(byteLength);
-  globalThis.crypto.getRandomValues(bytes);
+  crypto.getRandomValues(bytes);
   return base64UrlEncode(bytes);
 }
 
@@ -27,7 +27,7 @@ export async function generatePkcePair(): Promise<{
   const codeVerifier = generateRandomUrlSafeString(48);
   const state = generateRandomUrlSafeString(24);
   const data = new TextEncoder().encode(codeVerifier);
-  const digest = await globalThis.crypto.subtle.digest("SHA-256", data);
+  const digest = await crypto.subtle.digest("SHA-256", data);
   const codeChallenge = base64UrlEncode(new Uint8Array(digest));
   return { codeVerifier, codeChallenge, state };
 }

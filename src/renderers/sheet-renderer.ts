@@ -1,5 +1,5 @@
 import { Notice, setIcon } from "obsidian";
-import type { ParsedSheet, ParsedWorkbook, SpreadsheetCell } from "../types.ts";
+import type { ParsedWorkbook, SpreadsheetCell } from "../types.ts";
 import { indexToColLetters, sheetToMarkdownTable } from "../parsers/xlsx-parser.ts";
 
 export interface SheetRendererOptions {
@@ -97,16 +97,8 @@ export class SheetRenderer {
     const copyIcon = copyMdBtn.createSpan({ cls: "gdrive-btn-icon" });
     setIcon(copyIcon, "table");
     copyMdBtn.createSpan({ text: "Copy MD" });
-    copyMdBtn.addEventListener("click", async () => {
-      const sheet = this.workbook.sheets[this.activeSheetIndex];
-      if (!sheet) return;
-      const md = sheetToMarkdownTable(sheet, 300);
-      try {
-        await navigator.clipboard.writeText(md);
-        new Notice(`Copied "${sheet.name}" as Markdown table`);
-      } catch {
-        new Notice("Failed to copy to clipboard");
-      }
+    copyMdBtn.addEventListener("click", () => {
+      void this.copyActiveSheetAsMarkdown();
     });
 
     // Excel-style Formula / Selected Cell bar
@@ -204,7 +196,7 @@ export class SheetRenderer {
       });
       const widthPx = sheet.colWidths[c];
       if (widthPx > 0) {
-        th.style.minWidth = `${widthPx}px`;
+        th.setCssProps({ "min-width": `${widthPx}px` });
       }
     }
 
@@ -238,10 +230,14 @@ export class SheetRenderer {
         if (cell.bold) td.addClass("is-bold");
         if (cell.italic) td.addClass("is-italic");
         if (cell.isNumeric && !cell.align) td.addClass("is-numeric");
-        if (cell.align) td.style.textAlign = cell.align;
+        const cellProps: Record<string, string> = {};
+        if (cell.align) cellProps["text-align"] = cell.align;
         if (cell.bgColor) {
-          td.style.backgroundColor = cell.bgColor;
+          cellProps["background-color"] = cell.bgColor;
           td.addClass("has-custom-bg");
+        }
+        if (Object.keys(cellProps).length > 0) {
+          td.setCssProps(cellProps);
         }
         if (cell.formula) {
           td.addClass("has-formula");
@@ -324,6 +320,18 @@ export class SheetRenderer {
       } else {
         this.formulaValueEl.textContent = cell.value || "(empty)";
       }
+    }
+  }
+
+  private async copyActiveSheetAsMarkdown(): Promise<void> {
+    const sheet = this.workbook.sheets[this.activeSheetIndex];
+    if (!sheet) return;
+    const md = sheetToMarkdownTable(sheet, 300);
+    try {
+      await navigator.clipboard.writeText(md);
+      new Notice(`Copied "${sheet.name}" as Markdown table`);
+    } catch {
+      new Notice("Failed to copy to clipboard");
     }
   }
 
