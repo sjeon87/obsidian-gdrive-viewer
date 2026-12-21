@@ -172,6 +172,11 @@
   min-width: 30px;
 }
 
+.gdrive-icon-btn.is-busy {
+  opacity: 0.55;
+  cursor: wait;
+}
+
 .gdrive-btn-icon {
   display: inline-flex;
   align-items: center;
@@ -980,6 +985,45 @@
   background: var(--background-modifier-hover);
 }
 
+.gdrive-browser-row.is-selected {
+  background: var(--background-modifier-active-hover, var(--background-secondary));
+}
+
+.gdrive-browser-checkbox {
+  flex-shrink: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.gdrive-browser-selection-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m, 8px);
+  background: var(--background-secondary);
+  flex-wrap: wrap;
+}
+
+.gdrive-browser-selection-bar.is-hidden {
+  display: none;
+}
+
+.gdrive-browser-selection-count {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-normal);
+}
+
+.gdrive-browser-selection-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
 .gdrive-browser-row-main {
   display: flex;
   align-items: center;
@@ -1131,5 +1175,14 @@
 
   .gdrive-pptx-card-content {
     padding: 16px;
+  }
+
+  .gdrive-browser-row {
+    flex-wrap: wrap;
+  }
+
+  .gdrive-browser-row-actions {
+    width: 100%;
+    justify-content: flex-end;
   }
 }

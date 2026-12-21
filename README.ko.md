@@ -42,10 +42,27 @@
 3. **노트 내 구글 드라이브 링크 클릭**  
    읽기 모드(Reading View)에서 Google Docs / Sheets / Slides / Drive 링크를 클릭하면 옵시디언 새 탭에서 바로 열립니다. (외부 브라우저로 열고 싶을 때는 `Shift + 클릭`하거나 설정에서 끌 수 있습니다. 편집기에서는 링크 우클릭 메뉴를 지원합니다.)
 4. **구글 드라이브 파일 탐색기 및 명령 팔레트**
-   - `Browse Google Drive documents`: 드라이브 문서 검색·유형별 필터링 후 탭 열기, 임베드 삽입, 마크다운 링크 삽입, `.gdoc/.gsheet/.gslides` 바로가기 저장
+   - `Browse Google Drive documents`: 드라이브 문서 검색·유형별 필터링 후 탭 열기, 임베드 삽입, 마크다운 링크 삽입, `.gdoc/.gsheet/.gslides` 바로가기 저장, 단일/다중 선택 파일 마크다운 노트 변환
    - `Open Google Drive URL in tab`: URL 붙여넣어 바로 열기
    - `Create Google Drive shortcut file (.gdoc / .gsheet / .gslides)`: 볼트에 바로가기 파일 생성
+   - `Convert active Google Drive document to Markdown note`: 현재 열어둔 문서를 마크다운 노트로 변환
+   - `Convert Google Drive URL to Markdown note`: URL을 붙여넣어 바로 마크다운 노트로 변환
    - `Refresh active Google Drive document`: 현재 문서 새로고침
+
+## 마크다운 노트(`.md`)로 변환
+
+**열어둔 파일**이나 **선택한 파일**(Google Docs, Sheets, Slides, `.docx`, `.xlsx`, `.csv`, `.pptx`, `.pdf`)을 옵시디언 볼트 내 마크다운 노트(`.md`)로 바로 변환해 저장할 수 있습니다.
+
+- **열어둔 파일 변환**: 뷰어 상단 툴바의 **Convert to Markdown note** 버튼(탭 및 ```` ```gdrive ```` 인라인 임베드 모두 지원), 탭 우측 `...` 메뉴, 또는 명령 팔레트의 `Convert active Google Drive document to Markdown note` 명령 사용
+- **Google Drive 탐색기에서 선택한 파일 변환**: 파일 행의 변환 버튼으로 단일 변환하거나, 체크박스로 여러 파일을 선택한 뒤 **Convert to Markdown (N)** 버튼으로 일괄 변환
+- **파일 탐색기에서 선택한 `.gdoc` / `.gsheet` / `.gslides` 파일 변환**: 단일 파일 또는 여러 파일을 선택해 우클릭 메뉴에서 **Convert to Markdown note** 선택
+- **노트 내 링크 / URL 변환**: 편집기 또는 읽기 모드의 구글 드라이브 링크 우클릭 메뉴, 또는 `Convert Google Drive URL to Markdown note` 명령 사용
+
+변환 기능:
+- 제목, 굵게/기울임/취소선/인라인 코드, 중첩·순서 목록, GFM 표, 하이퍼링크를 마크다운으로 변환
+- 다중 시트 스프레드시트는 시트별 마크다운 표로, 프레젠테이션(Google Slides / `.pptx`)은 슬라이드별 섹션과 발표자 노트 콜아웃(`> [!note]`)으로 변환
+- PDF는 옵시디언 내장 PDF.js로 페이지별 텍스트 추출
+- YAML 프런트매터(`title`, `source`, `gdrive_id`, `gdrive_type`, `author`, `modified`, `converted`) 포함 여부, 임베드 이미지 볼트 첨부파일 자동 저장 여부, 기본 저장 폴더, 변환 후 자동 열기 옵션을 **설정 → Google Drive Document Viewer → Markdown conversion**에서 설정 가능
 
 ## 비공개 문서 연결 설정 (Google OAuth 2.0)
 

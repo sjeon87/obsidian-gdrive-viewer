@@ -1,4 +1,9 @@
-import { ItemView, type ViewStateResult, type WorkspaceLeaf } from "obsidian";
+import {
+  ItemView,
+  type Menu,
+  type ViewStateResult,
+  type WorkspaceLeaf,
+} from "obsidian";
 import { VIEW_TYPE_GDRIVE_URL, type GoogleDocKind } from "../types.ts";
 import { parseGoogleDriveUrl } from "../utils/url-parser.ts";
 import {
@@ -75,6 +80,31 @@ export class GDriveUrlView extends ItemView {
 
   async refreshDocument(): Promise<void> {
     await this.controller?.refresh();
+  }
+
+  async convertToMarkdown(): Promise<void> {
+    await this.controller?.convertToMarkdown();
+  }
+
+  onPaneMenu(menu: Menu, source: string): void {
+    super.onPaneMenu(menu, source);
+    if (!this.controller) return;
+    menu.addItem((item) =>
+      item
+        .setTitle("Convert to Markdown note")
+        .setIcon("file-down")
+        .onClick(() => {
+          void this.convertToMarkdown();
+        }),
+    );
+    menu.addItem((item) =>
+      item
+        .setTitle("Refresh document")
+        .setIcon("refresh-cw")
+        .onClick(() => {
+          void this.refreshDocument();
+        }),
+    );
   }
 
   private async renderFromState(): Promise<void> {

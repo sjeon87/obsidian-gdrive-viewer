@@ -2,10 +2,13 @@ import { type App, Modal, Notice, Setting } from "obsidian";
 import type { ParsedGoogleDriveUrl } from "../types.ts";
 import { parseGoogleDriveUrl } from "../utils/url-parser.ts";
 
+export type OpenUrlModalMode = "open" | "shortcut" | "markdown";
+
 export interface OpenUrlModalCallbacks {
   onOpenInTab: (parsed: ParsedGoogleDriveUrl, title?: string) => void;
   onInsertEmbed: (parsed: ParsedGoogleDriveUrl, title?: string) => void;
   onCreateShortcut: (parsed: ParsedGoogleDriveUrl, title?: string) => Promise<void>;
+  onConvertToMarkdown: (parsed: ParsedGoogleDriveUrl, title?: string) => Promise<void>;
   hasActiveEditor: () => boolean;
 }
 
@@ -13,12 +16,12 @@ export class OpenGDriveUrlModal extends Modal {
   private readonly callbacks: OpenUrlModalCallbacks;
   private urlValue = "";
   private titleValue = "";
-  private initialMode: "open" | "shortcut";
+  private initialMode: OpenUrlModalMode;
 
   constructor(
     app: App,
     callbacks: OpenUrlModalCallbacks,
-    initialMode: "open" | "shortcut" = "open",
+    initialMode: OpenUrlModalMode = "open",
   ) {
     super(app);
     this.callbacks = callbacks;
@@ -33,8 +36,10 @@ export class OpenGDriveUrlModal extends Modal {
     contentEl.createEl("h2", {
       text:
         this.initialMode === "shortcut"
-          ? "Create Google Drive Shortcut File"
-          : "Open Google Drive Document",
+          ? "Create Google Drive shortcut file"
+          : this.initialMode === "markdown"
+            ? "Convert Google Drive URL to Markdown note"
+            : "Open Google Drive document",
     });
 
     contentEl.createEl("p", {
@@ -60,6 +65,8 @@ export class OpenGDriveUrlModal extends Modal {
             e.preventDefault();
             if (this.initialMode === "shortcut") {
               void this.submitShortcut();
+            } else if (this.initialMode === "markdown") {
+              void this.submitMarkdown();
             } else {
               this.submitOpen();
             }
@@ -69,7 +76,7 @@ export class OpenGDriveUrlModal extends Modal {
 
     new Setting(contentEl)
       .setName("Custom title (optional)")
-      .setDesc("Used as the tab title or .gdoc/.gsheet/.gslides file name.")
+      .setDesc("Used as the tab title, Markdown note name, or shortcut file name.")
       .addText((text) => {
         text
           .setPlaceholder("Leave blank to auto-detect")
@@ -104,6 +111,13 @@ export class OpenGDriveUrlModal extends Modal {
     });
     shortcutBtn.addEventListener("click", () => void this.submitShortcut());
 
+    const markdownBtn = actions.createEl("button", {
+      cls: this.initialMode === "markdown" ? "mod-cta" : "gdrive-btn",
+      text: "Convert to Markdown note",
+      attr: { type: "button" },
+    });
+    markdownBtn.addEventListener("click", () => void this.submitMarkdown());
+
     if (urlInputEl) {
       window.setTimeout(() => urlInputEl?.focus(), 30);
     }
@@ -137,6 +151,13 @@ export class OpenGDriveUrlModal extends Modal {
     if (!parsed) return;
     this.close();
     await this.callbacks.onCreateShortcut(parsed, this.titleValue || undefined);
+  }
+
+  private async submitMarkdown(): Promise<void> {
+    const parsed = this.parseOrWarn();
+    if (!parsed) return;
+    this.close();
+    await this.callbacks.onConvertToMarkdown(parsed, this.titleValue || undefined);
   }
 
   onClose(): void {

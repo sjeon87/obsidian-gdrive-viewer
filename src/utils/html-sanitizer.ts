@@ -422,10 +422,17 @@ export function scopeGoogleDocsCss(rawCss: string, scopeSelector: string): strin
 }
 
 /**
- * Lightweight HTML to Markdown conversion for one-click "Copy as Markdown".
+ * HTML to Markdown conversion for one-click "Copy as Markdown".
+ * Uses the rich AST-based converter when available (supporting Google Docs CSS, lists, tables).
  */
-export function htmlToMarkdown(html: string): string {
-  let md = sanitizeDocumentHtml(html);
+export function htmlToMarkdown(
+  html: string,
+  options: { stylesCss?: string } = {},
+): string {
+  const sanitized = sanitizeDocumentHtml(html, { stripColors: true });
+  let md = options.stylesCss?.trim()
+    ? inlineGoogleDocsStyles(sanitized, options.stylesCss, { stripColors: true })
+    : sanitized;
 
   // Headings
   for (let level = 1; level <= 6; level++) {

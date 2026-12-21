@@ -96,6 +96,8 @@ function extractDriveApiErrorMessage(text: string): { reason?: string; message: 
 
 export interface LoadDocumentOptions {
   forcePdf?: boolean;
+  /** Prefer exporting Google Slides as .pptx for structured Markdown conversion. */
+  preferPptxForSlides?: boolean;
   fallbackTitle?: string;
 }
 
@@ -339,6 +341,21 @@ export class GoogleDriveClient {
       }
 
       case GOOGLE_MIME_TYPES.PRESENTATION: {
+        if (options.preferPptxForSlides && !forcePdf) {
+          try {
+            const pptxBytes = await this.exportAuthedBytes(
+              parsedUrl,
+              GOOGLE_MIME_TYPES.PPTX,
+            );
+            payload = parsePptx(pptxBytes, title);
+            break;
+          } catch (err) {
+            if (err instanceof DriveError && err.code === "AUTH_REQUIRED") {
+              throw err;
+            }
+            // Fall back to PDF + plain-text notes export below
+          }
+        }
         const [pdfBytes, notesText] = await Promise.all([
           this.exportAuthedBytes(parsedUrl, GOOGLE_MIME_TYPES.PDF),
           this.exportAuthedResponse(parsedUrl, "text/plain")
@@ -594,6 +611,32 @@ export class GoogleDriveClient {
     }
 
     if (parsedUrl.kind === "presentation") {
+      if (options.preferPptxForSlides && !forcePdf) {
+        try {
+          const pptxResp = await this.fetchPublic(
+            `https://docs.google.com/presentation/d/${parsedUrl.fileId}/export/pptx${rkQuery ? `?${rkQuery.slice(1)}` : ""}`,
+          );
+          const pptxBytes = new Uint8Array(pptxResp.arrayBuffer);
+          if (isZipBytes(pptxBytes)) {
+            return {
+              parsedUrl,
+              resolvedKind: "presentation",
+              payload: parsePptx(pptxBytes, title),
+              fetchedAt: Date.now(),
+              authenticated: false,
+            };
+          }
+        } catch (err) {
+          if (
+            err instanceof DriveError &&
+            (err.code === "AUTH_REQUIRED" || err.code === "NOT_FOUND")
+          ) {
+            throw err;
+          }
+          // Fall back to PDF + plain-text notes export below
+        }
+      }
+
       const resp = await this.fetchPublic(
         `https://docs.google.com/presentation/d/${parsedUrl.fileId}/export/pdf${rkQuery ? `?${rkQuery.slice(1)}` : ""}`,
       );

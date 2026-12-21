@@ -65,6 +65,7 @@ export class GDriveFileView extends FileView {
     this.controller = new ViewerController(this.contentEl, this.deps, {
       parsedUrl: parsed,
       fallbackTitle: file.basename,
+      sourceFilePath: file.path,
       onTitleResolved: (title) => {
         this.displayTitle = title;
       },
@@ -84,6 +85,10 @@ export class GDriveFileView extends FileView {
 
   async refreshDocument(): Promise<void> {
     await this.controller?.refresh();
+  }
+
+  async convertToMarkdown(): Promise<void> {
+    await this.controller?.convertToMarkdown();
   }
 
   private disposeController(): void {

@@ -2,6 +2,7 @@ import {
   MarkdownView,
   Notice,
   Plugin,
+  type TFile,
   normalizePath,
   type WorkspaceLeaf,
 } from "obsidian";
@@ -17,6 +18,10 @@ import { GoogleAuthManager } from "./auth/google-auth.ts";
 import { GoogleDriveClient } from "./api/drive-client.ts";
 import { DocumentCache } from "./utils/cache.ts";
 import {
+  MarkdownNoteExporter,
+  isGDriveShortcutFile,
+} from "./utils/note-exporter.ts";
+import {
   buildBrowserUrl,
   kindToExtension,
   parseGoogleDriveUrl,
@@ -26,7 +31,10 @@ import type { ViewerControllerDeps } from "./renderers/viewer-controller.ts";
 import { GDriveFileView } from "./views/gdrive-file-view.ts";
 import { GDriveUrlView } from "./views/gdrive-url-view.ts";
 import { processGDriveCodeBlock } from "./views/codeblock-processor.ts";
-import { OpenGDriveUrlModal } from "./modals/open-url-modal.ts";
+import {
+  OpenGDriveUrlModal,
+  type OpenUrlModalMode,
+} from "./modals/open-url-modal.ts";
 import { DriveBrowserModal } from "./modals/drive-browser-modal.ts";
 import { GDriveViewerSettingTab } from "./settings.ts";
 
@@ -34,6 +42,7 @@ export default class GDriveViewerPlugin extends Plugin {
   settings: GDriveViewerSettings = { ...DEFAULT_SETTINGS };
   auth!: GoogleAuthManager;
   driveClient!: GoogleDriveClient;
+  noteExporter!: MarkdownNoteExporter;
   cache = new DocumentCache<LoadedDocumentResult>(16);
 
   private settingTab: GDriveViewerSettingTab | null = null;
@@ -49,6 +58,13 @@ export default class GDriveViewerPlugin extends Plugin {
       },
     );
     this.driveClient = new GoogleDriveClient(this.auth);
+    this.noteExporter = new MarkdownNoteExporter({
+      app: this.app,
+      driveClient: this.driveClient,
+      auth: this.auth,
+      cache: this.cache,
+      getSettings: () => this.settings,
+    });
 
     const viewerDeps = this.createViewerDeps();
 
@@ -149,6 +165,92 @@ export default class GDriveViewerPlugin extends Plugin {
               void this.openUrlInTab(parsed);
             }),
         );
+        menu.addItem((item) =>
+          item
+            .setTitle("Convert Google Drive document to Markdown note")
+            .setIcon("file-down")
+            .onClick(() => {
+              void this.noteExporter
+                .convertToMarkdownNote({ parsedUrl: parsed })
+                .catch(() => undefined);
+            }),
+        );
+      }),
+    );
+
+    // 6b. Context menu on external Google Drive URLs in Reading View
+    this.registerEvent(
+      this.app.workspace.on("url-menu", (menu, url) => {
+        const parsed = parseGoogleDriveUrl(url);
+        if (!parsed) return;
+
+        menu.addItem((item) =>
+          item
+            .setTitle("Open Google Drive document in Obsidian")
+            .setIcon("file-text")
+            .onClick(() => {
+              void this.openUrlInTab(parsed);
+            }),
+        );
+        menu.addItem((item) =>
+          item
+            .setTitle("Convert Google Drive document to Markdown note")
+            .setIcon("file-down")
+            .onClick(() => {
+              void this.noteExporter
+                .convertToMarkdownNote({ parsedUrl: parsed })
+                .catch(() => undefined);
+            }),
+        );
+      }),
+    );
+
+    // 6c. File Explorer & FileView pane menu for .gdoc/.gsheet/.gslides files
+    this.registerEvent(
+      this.app.workspace.on("file-menu", (menu, file, _source, leaf) => {
+        if (!isGDriveShortcutFile(file)) return;
+
+        menu.addItem((item) =>
+          item
+            .setTitle("Convert to Markdown note")
+            .setIcon("file-down")
+            .onClick(() => {
+              if (
+                leaf?.view instanceof GDriveFileView &&
+                leaf.view.file?.path === file.path
+              ) {
+                void leaf.view.convertToMarkdown();
+              } else {
+                void this.noteExporter
+                  .convertShortcutFile(file)
+                  .catch(() => undefined);
+              }
+            }),
+        );
+      }),
+    );
+
+    // 6d. Multi-file selection menu in File Explorer for .gdoc/.gsheet/.gslides files
+    this.registerEvent(
+      this.app.workspace.on("files-menu", (menu, files) => {
+        const shortcutFiles = files.filter((f): f is TFile =>
+          isGDriveShortcutFile(f),
+        );
+        if (shortcutFiles.length === 0) return;
+
+        const title =
+          shortcutFiles.length === 1
+            ? "Convert to Markdown note"
+            : `Convert ${shortcutFiles.length} Google Drive files to Markdown notes`;
+
+        menu.addItem((item) =>
+          item
+            .setTitle(title)
+            .setIcon("file-down")
+            .onClick(() => {
+              void this.noteExporter.convertShortcutFiles(shortcutFiles);
+            }),
+        );
       }),
     );
 
@@ -194,6 +296,38 @@ export default class GDriveViewerPlugin extends Plugin {
       },
     });
 
+    this.addCommand({
+      id: "convert-active-document-to-markdown",
+      name: "Convert active Google Drive document to Markdown note",
+      checkCallback: (checking) => {
+        const activeView =
+          this.app.workspace.getActiveViewOfType(GDriveFileView) ??
+          this.app.workspace.getActiveViewOfType(GDriveUrlView);
+        if (activeView) {
+          if (!checking) {
+            void activeView.convertToMarkdown();
+          }
+          return true;
+        }
+        const activeFile = this.app.workspace.getActiveFile();
+        if (isGDriveShortcutFile(activeFile)) {
+          if (!checking) {
+            void this.noteExporter
+              .convertShortcutFile(activeFile)
+              .catch(() => undefined);
+          }
+          return true;
+        }
+        return false;
+      },
+    });
+
+    this.addCommand({
+      id: "convert-url-to-markdown",
+      name: "Convert Google Drive URL to Markdown note",
+      callback: () => this.openUrlModal("markdown"),
+    });
+
     // 9. Settings tab
     this.settingTab = new GDriveViewerSettingTab(this.app, this);
     this.addSettingTab(this.settingTab);
@@ -228,6 +362,13 @@ export default class GDriveViewerPlugin extends Plugin {
         void this.openUrlInTab(parsed, title, true);
       },
       createShortcut: (parsed, title) => this.createVaultShortcut(parsed, title),
+      convertToMarkdown: async (target) => {
+        try {
+          await this.noteExporter.convertToMarkdownNote(target);
+        } catch {
+          // Exporter already presents a Notice with the error details
+        }
+      },
     };
   }
 
@@ -337,7 +478,7 @@ export default class GDriveViewerPlugin extends Plugin {
     await leaf.openFile(created);
   }
 
-  private openUrlModal(mode: "open" | "shortcut"): void {
+  private openUrlModal(mode: OpenUrlModalMode): void {
     new OpenGDriveUrlModal(
       this.app,
       {
@@ -349,6 +490,16 @@ export default class GDriveViewerPlugin extends Plugin {
         },
         onCreateShortcut: (parsed, title) =>
           this.createVaultShortcut(parsed, title),
+        onConvertToMarkdown: async (parsed, title) => {
+          try {
+            await this.noteExporter.convertToMarkdownNote({
+              parsedUrl: parsed,
+              fallbackTitle: title,
+            });
+          } catch {
+            // Exporter already presents a Notice with the error details
+          }
+        },
         hasActiveEditor: () => this.hasActiveMarkdownEditor(),
       },
       mode,
@@ -368,6 +519,12 @@ export default class GDriveViewerPlugin extends Plugin {
       },
       onCreateShortcut: (parsed, title) =>
         this.createVaultShortcut(parsed, title),
+      onConvertToMarkdown: async (target) => {
+        await this.noteExporter.convertToMarkdownNote(target);
+      },
+      onConvertManyToMarkdown: async (targets) => {
+        await this.noteExporter.convertManyToMarkdownNotes(targets);
+      },
       onOpenSettings: () => this.openPluginSettings(),
       onOpenUrlModal: () => this.openUrlModal("open"),
       hasActiveEditor: () => this.hasActiveMarkdownEditor(),

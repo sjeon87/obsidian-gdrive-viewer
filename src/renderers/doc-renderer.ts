@@ -1,10 +1,10 @@
 import { Notice, setIcon } from "obsidian";
 import type { DocsThemeMode, ParsedDocContent } from "../types.ts";
 import {
-  htmlToMarkdown,
   inlineGoogleDocsStyles,
   sanitizeDocumentHtml,
 } from "../utils/html-sanitizer.ts";
+import { convertHtmlToMarkdown } from "../utils/markdown-converter.ts";
 
 export interface DocRendererOptions {
   initialThemeMode: DocsThemeMode;
@@ -116,9 +116,12 @@ export class DocRenderer {
   }
 
   private async copyAsMarkdown(): Promise<void> {
-    const md = htmlToMarkdown(this.doc.bodyHtml);
+    const { markdown } = convertHtmlToMarkdown(this.doc.bodyHtml, {
+      stylesCss: this.doc.stylesCss,
+      extractImages: false,
+    });
     try {
-      await navigator.clipboard.writeText(md);
+      await navigator.clipboard.writeText(markdown);
       new Notice("Copied document as Markdown");
     } catch {
       new Notice("Failed to copy to clipboard");

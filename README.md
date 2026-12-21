@@ -42,10 +42,27 @@ This plugin solves that by combining:
 3. **Clickable Links in Notes**  
    Clicking any Google Docs, Sheets, Slides, or Drive link in Reading View opens it directly in an Obsidian tab (hold `Shift` + click to open in your external browser, or toggle in settings). Right-click a URL in the editor for the context menu option.
 4. **Google Drive Browser & Commands**  
-   - **Browse Google Drive documents**: Search and filter your Drive Docs, Sheets, Slides, Office, and PDF files; open in tab, insert `gdrive` embed, insert Markdown link, or save a `.gdoc`/`.gsheet`/`.gslides` shortcut.
+   - **Browse Google Drive documents**: Search and filter your Drive Docs, Sheets, Slides, Office, and PDF files; open in tab, insert `gdrive` embed, insert Markdown link, save a `.gdoc`/`.gsheet`/`.gslides` shortcut, or select one or multiple files to convert directly to Markdown notes.
    - **Open Google Drive URL in tab**
    - **Create Google Drive shortcut file (.gdoc / .gsheet / .gslides)**
+   - **Convert active Google Drive document to Markdown note**
+   - **Convert Google Drive URL to Markdown note**
    - **Refresh active Google Drive document**
+
+## Convert to Markdown Notes
+
+Convert any **opened** or **selected** Google Drive file (Google Docs, Sheets, Slides, `.docx`, `.xlsx`, `.csv`, `.pptx`, `.pdf`) into a native Obsidian Markdown note (`.md`):
+
+- **Opened files**: Click the **Convert to Markdown note** button in the viewer toolbar (works in tabs and inline ```` ```gdrive ```` embeds), use the tab's `...` menu, or run the **Convert active Google Drive document to Markdown note** command.
+- **Selected files in Drive Browser**: Click the **Convert to Markdown note** icon on any file row, or check multiple files and click **Convert to Markdown (N)** for batch conversion.
+- **Selected `.gdoc` / `.gsheet` / `.gslides` files in File Explorer**: Right-click a single shortcut file or multi-select several shortcut files and choose **Convert to Markdown note**.
+- **Links & URLs**: Right-click any Google Drive URL in the editor or Reading View, or paste a URL via **Convert Google Drive URL to Markdown note**.
+
+Conversion features:
+- Preserves headings, bold/italic/strikethrough/inline code, nested & ordered lists, GFM tables, and unwrapped hyperlinks.
+- Exports multi-sheet spreadsheets as Markdown tables and presentations (Google Slides & `.pptx`) slide-by-slide with speaker notes callouts.
+- Extracts text page-by-page from PDFs using Obsidian's built-in PDF.js.
+- Optionally adds YAML frontmatter (`title`, `source`, `gdrive_id`, `gdrive_type`, `author`, `modified`, `converted`) and saves embedded images to your vault attachment folder (configurable under **Settings → Google Drive Document Viewer → Markdown conversion**).
 
 ## Viewing Private Documents (Desktop & Mobile OAuth Setup)
 

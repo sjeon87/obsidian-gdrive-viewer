@@ -38,7 +38,8 @@ export class GDriveViewerSettingTab extends PluginSettingTab {
         this.plugin.settings[k] = typeof value === "string" ? value.trim() : "";
         break;
       case "shortcutFolder":
-        this.plugin.settings.shortcutFolder =
+      case "markdownOutputFolder":
+        this.plugin.settings[k] =
           typeof value === "string"
             ? value.trim().replace(/^\/+|\/+$/g, "")
             : "";
@@ -53,7 +54,10 @@ export class GDriveViewerSettingTab extends PluginSettingTab {
         this.plugin.settings.slidesLayoutMode = value as SlidesLayoutMode;
         break;
       case "interceptLinksInNotes":
-        this.plugin.settings.interceptLinksInNotes = Boolean(value);
+      case "includeFrontmatter":
+      case "saveImagesToVault":
+      case "openConvertedNote":
+        this.plugin.settings[k] = Boolean(value);
         break;
       case "defaultEmbedHeight": {
         const n = Number(value);
@@ -251,6 +255,49 @@ export class GDriveViewerSettingTab extends PluginSettingTab {
                   new Notice("Google Drive document cache cleared.");
                 }),
               );
+            },
+          },
+        ],
+      },
+      {
+        type: "group",
+        heading: "Markdown conversion",
+        items: [
+          {
+            name: "Default Markdown notes folder",
+            desc: "Vault folder where converted Markdown notes are saved (blank = same folder as shortcut file, or vault root).",
+            control: {
+              type: "text",
+              key: "markdownOutputFolder",
+              defaultValue: DEFAULT_SETTINGS.markdownOutputFolder,
+              placeholder: "Google Drive Notes",
+            },
+          },
+          {
+            name: "Include YAML frontmatter",
+            desc: "Add source URL, file ID, type, author, and dates as frontmatter properties at the top of converted notes.",
+            control: {
+              type: "toggle",
+              key: "includeFrontmatter",
+              defaultValue: DEFAULT_SETTINGS.includeFrontmatter,
+            },
+          },
+          {
+            name: "Save embedded images to vault",
+            desc: "Extract embedded images from Docs, Word, Slides, and PowerPoint into your vault attachment folder and embed them in the note.",
+            control: {
+              type: "toggle",
+              key: "saveImagesToVault",
+              defaultValue: DEFAULT_SETTINGS.saveImagesToVault,
+            },
+          },
+          {
+            name: "Open note after conversion",
+            desc: "Automatically open the newly created Markdown note in a tab after converting a single file.",
+            control: {
+              type: "toggle",
+              key: "openConvertedNote",
+              defaultValue: DEFAULT_SETTINGS.openConvertedNote,
             },
           },
         ],
@@ -509,6 +556,68 @@ export class GDriveViewerSettingTab extends PluginSettingTab {
           this.plugin.cache.clear();
           new Notice("Google Drive document cache cleared.");
         }),
+      );
+
+    // --- Markdown Conversion ---
+    new Setting(containerEl).setName("Markdown conversion").setHeading();
+
+    new Setting(containerEl)
+      .setName("Default Markdown notes folder")
+      .setDesc(
+        "Vault folder where converted Markdown notes are saved (blank = same folder as shortcut file, or vault root).",
+      )
+      .addText((text) =>
+        text
+          .setPlaceholder("Google Drive Notes")
+          .setValue(this.plugin.settings.markdownOutputFolder)
+          .onChange((val) => {
+            this.plugin.settings.markdownOutputFolder = val
+              .trim()
+              .replace(/^\/+|\/+$/g, "");
+            void this.plugin.saveSettings();
+          }),
+      );
+
+    new Setting(containerEl)
+      .setName("Include YAML frontmatter")
+      .setDesc(
+        "Add source URL, file ID, type, author, and dates as frontmatter properties at the top of converted notes.",
+      )
+      .addToggle((toggle) =>
+        toggle
+          .setValue(this.plugin.settings.includeFrontmatter)
+          .onChange((val) => {
+            this.plugin.settings.includeFrontmatter = val;
+            void this.plugin.saveSettings();
+          }),
+      );
+
+    new Setting(containerEl)
+      .setName("Save embedded images to vault")
+      .setDesc(
+        "Extract embedded images from Docs, Word, Slides, and PowerPoint into your vault attachment folder and embed them in the note.",
+      )
+      .addToggle((toggle) =>
+        toggle
+          .setValue(this.plugin.settings.saveImagesToVault)
+          .onChange((val) => {
+            this.plugin.settings.saveImagesToVault = val;
+            void this.plugin.saveSettings();
+          }),
+      );
+
+    new Setting(containerEl)
+      .setName("Open note after conversion")
+      .setDesc(
+        "Automatically open the newly created Markdown note in a tab after converting a single file.",
+      )
+      .addToggle((toggle) =>
+        toggle
+          .setValue(this.plugin.settings.openConvertedNote)
+          .onChange((val) => {
+            this.plugin.settings.openConvertedNote = val;
+            void this.plugin.saveSettings();
+          }),
       );
   }
 

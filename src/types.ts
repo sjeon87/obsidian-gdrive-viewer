@@ -76,6 +76,14 @@ export interface GDriveViewerSettings {
   cacheTtlMinutes: number;
   /** Default folder for newly created .gdoc/.gsheet/.gslides shortcuts (empty = vault root). */
   shortcutFolder: string;
+  /** Default folder for converted Markdown notes (empty = shortcut folder or vault root). */
+  markdownOutputFolder: string;
+  /** Include YAML frontmatter metadata in converted Markdown notes. */
+  includeFrontmatter: boolean;
+  /** Save embedded images to vault attachments when converting to Markdown. */
+  saveImagesToVault: boolean;
+  /** Automatically open newly created Markdown note after single-file conversion. */
+  openConvertedNote: boolean;
   /** Maximum rows initially rendered per sheet before "Load more" button. */
   sheetRowBatchSize: number;
 }
@@ -92,6 +100,10 @@ export const DEFAULT_SETTINGS: GDriveViewerSettings = {
   defaultEmbedHeight: 540,
   cacheTtlMinutes: 10,
   shortcutFolder: "",
+  markdownOutputFolder: "",
+  includeFrontmatter: true,
+  saveImagesToVault: true,
+  openConvertedNote: true,
   sheetRowBatchSize: 500,
 };
 

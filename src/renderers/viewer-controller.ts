@@ -9,6 +9,7 @@ import type {
 import { DriveError, type GoogleDriveClient } from "../api/drive-client.ts";
 import type { GoogleAuthManager } from "../auth/google-auth.ts";
 import type { DocumentCache } from "../utils/cache.ts";
+import type { ConvertTarget } from "../utils/note-exporter.ts";
 import { buildBrowserUrl } from "../utils/url-parser.ts";
 import { DocRenderer } from "./doc-renderer.ts";
 import { SheetRenderer } from "./sheet-renderer.ts";
@@ -25,6 +26,7 @@ export interface ViewerControllerDeps {
   openSettings: () => void;
   openInNewTab?: (parsed: ParsedGoogleDriveUrl, title?: string) => void;
   createShortcut?: (parsed: ParsedGoogleDriveUrl, title?: string) => Promise<void>;
+  convertToMarkdown?: (target: ConvertTarget) => Promise<void>;
 }
 
 export interface ViewerControllerOptions {
@@ -32,6 +34,8 @@ export interface ViewerControllerOptions {
   fallbackTitle?: string;
   initialMode?: ViewerRenderMode;
   preferredSheetName?: string;
+  /** Vault path of the opened .gdoc/.gsheet/.gslides file, if any. */
+  sourceFilePath?: string;
   compact?: boolean;
   onTitleResolved?: (title: string) => void;
 }
@@ -61,12 +65,15 @@ export class ViewerController {
   private resolvedKind: GoogleDocKind;
   private resolvedTitle: string;
   private activeRenderer: DisposableRenderer | null = null;
+  private lastLoadedResult: LoadedDocumentResult | null = null;
+  private isConverting = false;
   private disposed = false;
   private loadSequence = 0;
 
   private badgeEl: HTMLElement | null = null;
   private titleEl: HTMLElement | null = null;
   private bodyEl: HTMLElement | null = null;
+  private convertBtnEl: HTMLButtonElement | null = null;
   private modeButtons = new Map<"native" | "pdf" | "embed", HTMLButtonElement>();
 
   constructor(
@@ -112,7 +119,31 @@ export class ViewerController {
 
   async refresh(): Promise<void> {
     this.deps.cache.deleteByPrefix(`${this.options.parsedUrl.fileId}:`);
+    this.lastLoadedResult = null;
     await this.loadAndRender(true);
+  }
+
+  async convertToMarkdown(): Promise<void> {
+    if (!this.deps.convertToMarkdown || this.isConverting) return;
+    this.isConverting = true;
+    this.convertBtnEl?.setAttr("disabled", "true");
+    this.convertBtnEl?.addClass("is-busy");
+    try {
+      const parsedWithKind: ParsedGoogleDriveUrl = {
+        ...this.options.parsedUrl,
+        kind: this.resolvedKind,
+      };
+      await this.deps.convertToMarkdown({
+        parsedUrl: parsedWithKind,
+        fallbackTitle: this.resolvedTitle,
+        loadedResult: this.lastLoadedResult ?? undefined,
+        sourceFilePath: this.options.sourceFilePath,
+      });
+    } finally {
+      this.isConverting = false;
+      this.convertBtnEl?.removeAttribute("disabled");
+      this.convertBtnEl?.removeClass("is-busy");
+    }
   }
 
   private buildToolbar(): void {
@@ -172,6 +203,23 @@ export class ViewerController {
       expandBtn.addEventListener("click", () => {
         this.deps.openInNewTab?.(this.options.parsedUrl, this.resolvedTitle);
       });
+    }
+
+    // Convert to Markdown note
+    if (this.deps.convertToMarkdown) {
+      const convertBtn = right.createEl("button", {
+        cls: "gdrive-icon-btn",
+        attr: {
+          type: "button",
+          title: "Convert to Markdown note",
+          "aria-label": "Convert to Markdown note",
+        },
+      });
+      setIcon(convertBtn, "file-down");
+      convertBtn.addEventListener("click", () => {
+        void this.convertToMarkdown();
+      });
+      this.convertBtnEl = convertBtn;
     }
 
     // Create shortcut file (.gdoc/.gsheet/.gslides)
@@ -306,6 +354,7 @@ export class ViewerController {
 
       if (this.disposed || seq !== this.loadSequence || !this.bodyEl) return;
 
+      this.lastLoadedResult = result;
       this.resolvedKind = result.resolvedKind;
       const newTitle =
         result.metadata?.name || result.payload.title || this.resolvedTitle;
@@ -458,6 +507,8 @@ export class ViewerController {
   dispose(): void {
     this.disposed = true;
     this.disposeActiveRenderer();
+    this.lastLoadedResult = null;
+    this.convertBtnEl = null;
     this.modeButtons.clear();
     this.bodyEl = null;
   }
